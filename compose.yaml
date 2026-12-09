@@ -1,0 +1,37 @@
+name: geostemp
+
+services:
+  db:
+    image: imresamu/postgis:18-3.6-alpine
+    environment:
+      POSTGRES_DB: geostemp
+      POSTGRES_USER: geostemp
+      POSTGRES_PASSWORD: geostemp_local
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./backend/schema.sql:/docker-entrypoint-initdb.d/20-geostemp.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "geostemp", "-d", "geostemp"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://geostemp:geostemp_local@db:5432/geostemp
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${GEOSTEMP_BIND_ADDRESS:-127.0.0.1}:${GEOSTEMP_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=3).close()"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+
+volumes:
+  postgres_data:

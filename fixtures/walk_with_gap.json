@@ -1,0 +1,55 @@
+{
+  "walk_id": "ce79d2f3-bbe7-48cf-8bc7-5e562afadda2",
+  "started_at": "2026-12-02T12:00:00Z",
+  "ended_at": "2026-12-02T12:06:00Z",
+  "gps_points": [
+    {
+      "id": "30000000-0000-4000-8000-000000000003",
+      "measured_at": "2026-12-02T12:05:00Z",
+      "latitude": 59.932,
+      "longitude": 30.325,
+      "accuracy_m": 5
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000001",
+      "measured_at": "2026-12-02T12:00:00Z",
+      "latitude": 59.93,
+      "longitude": 30.32,
+      "accuracy_m": 5
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000004",
+      "measured_at": "2026-12-02T12:05:10Z",
+      "latitude": 59.9321,
+      "longitude": 30.3251,
+      "accuracy_m": 5
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000002",
+      "measured_at": "2026-12-02T12:00:10Z",
+      "latitude": 59.9301,
+      "longitude": 30.3201,
+      "accuracy_m": 5
+    }
+  ],
+  "motion_events": [
+    {
+      "id": "40000000-0000-4000-8000-000000000001",
+      "started_at": "2026-12-02T12:00:00Z",
+      "activity": "walking"
+    }
+  ],
+  "pedometer_intervals": [
+    {
+      "id": "50000000-0000-4000-8000-000000000001",
+      "started_at": "2026-12-02T12:00:00Z",
+      "ended_at": "2026-12-02T12:00:10Z",
+      "steps": 8
+    }
+  ],
+  "expected_counts": {
+    "gps_points": 4,
+    "motion_events": 1,
+    "pedometer_intervals": 1
+  }
+}
