@@ -1,0 +1,7 @@
+**
+!backend/
+!backend/**
+!fixtures/
+!fixtures/walk_with_gap.json
+**/__pycache__/
+**/.pytest_cache/
