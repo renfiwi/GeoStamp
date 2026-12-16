@@ -1,18 +1,53 @@
 import MapKit
 import SwiftUI
 
+enum RouteLoadState {
+	case idle
+	case loading
+	case loaded(WalkRoute)
+	case failed(String)
+}
+
 struct WalkDetailView: View {
 	let walk: Walk
+	let route: WalkRoute?
+	@Environment(WalkSyncService.self) private var syncService
+
+	init(walk: Walk, route: WalkRoute? = nil) {
+		self.walk = walk
+		self.route = route
+	}
+
+	private func loadState(_ saved: WalkRouteDTO?) -> RouteLoadState {
+		if let saved {
+			// Сервер возвращает только линии. Одиночная GPS-точка остаётся маркером.
+			if saved.features.isEmpty, walk.points.count == 1 { return .idle }
+			return .loaded(WalkRoute(serverRoute: saved))
+		}
+		if route != nil || walk.endedAt == nil { return .idle }
+		if syncService.currentID == walk.id { return .loading }
+		if let error = walk.lastSyncError { return .failed(error) }
+		return .idle
+	}
 
 	var body: some View {
+		let saved = walk.savedRoute
+		let state = loadState(saved)
+		let displayedRoute: WalkRoute = switch state {
+		case .loaded(let processed): processed
+		default: route ?? WalkRoute(points: walk.points)
+		}
 		GeometryReader { safeArea in
 			GeometryReader { proxy in
 				if proxy.size.width > 0, proxy.size.height > 0 {
 					WalkDetailContent(
 						walk: walk,
-						route: WalkRoute(points: walk.points),
+						route: displayedRoute,
 						size: proxy.size,
-						insets: safeArea.safeAreaInsets
+						insets: safeArea.safeAreaInsets,
+						routeLoadState: state,
+						summary: saved?.summary,
+						onRetry: { syncService.retry(walk.id) }
 					)
 				}
 			}
@@ -27,6 +62,9 @@ private struct WalkDetailContent: View {
 	let route: WalkRoute
 	let size: CGSize
 	let insets: EdgeInsets
+	let routeLoadState: RouteLoadState
+	let summary: WalkRouteDTO.Summary?
+	let onRetry: () -> Void
 
 	@Environment(\.dismiss) private var dismiss
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -48,11 +86,17 @@ private struct WalkDetailContent: View {
 	private var controlsTotalHeight: CGFloat { controlButtonSize + sliderGap + sliderHeight }
 	private let zoomScale = MapZoomScale(minDistance: 400, maxDistance: 25_000)
 
-	init(walk: Walk, route: WalkRoute, size: CGSize, insets: EdgeInsets) {
+	init(
+		walk: Walk, route: WalkRoute, size: CGSize, insets: EdgeInsets,
+		routeLoadState: RouteLoadState, summary: WalkRouteDTO.Summary?, onRetry: @escaping () -> Void
+	) {
 		self.walk = walk
 		self.route = route
 		self.size = size
 		self.insets = insets
+		self.routeLoadState = routeLoadState
+		self.summary = summary
+		self.onRetry = onRetry
 		let cardRect = Self.cardRect(for: size, insets: insets)
 		let initial = WalkRouteMap.initialCameraPosition(
 			for: route,
@@ -97,7 +141,6 @@ private struct WalkDetailContent: View {
 				cornerRadius: cornerRadius
 			)
 
-			// Края safeArea видны как часть карты, но не принимают жесты
 			if isExpanded {
 				VStack(spacing: 0) {
 					Color.clear
@@ -112,11 +155,23 @@ private struct WalkDetailContent: View {
 			}
 
 			ScrollView {
-				dates
-					.frame(maxWidth: cardRect.width)
-					.padding(.top, 24)
-					.padding(.bottom, insets.bottom + 16)
-					.frame(maxWidth: .infinity)
+				VStack(spacing: 12) {
+					if showsRouteStatus {
+						routeStatusView
+							.font(.subheadline)
+							.foregroundStyle(.secondary)
+							.padding(.horizontal, 4)
+							.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+							.transition(.opacity)
+					}
+					if let summary { statistics(summary) }
+					dates
+				}
+				.frame(maxWidth: cardRect.width)
+				.padding(.top, showsRouteStatus ? 12 : 24)
+				.padding(.bottom, insets.bottom + 16)
+				.frame(maxWidth: .infinity)
+				.animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: showsRouteStatus)
 			}
 			.frame(width: size.width, height: max(0, size.height - cardRect.maxY))
 			.opacity(remaining)
@@ -142,7 +197,69 @@ private struct WalkDetailContent: View {
 		}
 		.frame(width: size.width, height: size.height, alignment: .topLeading)
 		.clipped()
+		.onChange(of: summary != nil) { _, received in
+			guard received, !isExpanded, !cameraPosition.positionedByUser else { return }
+			cameraPosition = WalkRouteMap.initialCameraPosition(
+				for: route, collapsedRect: cardRect, expandedSize: size, insets: insets
+			)
+		}
 		.transaction { if reduceMotion { $0.animation = nil } }
+	}
+
+	private var showsRouteStatus: Bool {
+		switch routeLoadState {
+		case .loading, .failed: true
+		case .idle, .loaded: false
+		}
+	}
+
+	@ViewBuilder
+	private var routeStatusView: some View {
+		switch routeLoadState {
+		case .idle, .loaded:
+			EmptyView()
+		case .loading:
+			HStack(spacing: 10) {
+				ProgressView()
+					.controlSize(.small)
+					.frame(width: 22)
+					.accessibilityHidden(true)
+				Text(walk.syncStatus == .uploaded ? "Получаем маршрут…" : "Отправляем прогулку…")
+			}
+		case .failed:
+			ViewThatFits(in: .horizontal) {
+				HStack(spacing: 12) {
+					routeNotice
+					Spacer(minLength: 0)
+					retryButton
+				}
+				VStack(alignment: .leading, spacing: 4) {
+					routeNotice
+					retryButton
+				}
+			}
+		}
+	}
+
+	private var routeNotice: some View {
+		HStack(spacing: 10) {
+			Image(systemName: "icloud.slash")
+				.frame(width: 22)
+				.accessibilityHidden(true)
+			Text(walk.syncStatus == .uploaded ? "Маршрут пока недоступен" : "Прогулка не отправлена")
+				.fixedSize(horizontal: false, vertical: true)
+		}
+	}
+
+	private var retryButton: some View {
+		Button(action: onRetry) {
+			Text("Повторить")
+				.font(.subheadline.weight(.semibold))
+				.foregroundStyle(.tint)
+				.frame(minHeight: 44)
+		}
+		.buttonStyle(.plain)
+		.accessibilityLabel("Повторить синхронизацию")
 	}
 
 	private static func cardRect(for size: CGSize, insets: EdgeInsets) -> CGRect {
@@ -213,7 +330,7 @@ private struct WalkDetailContent: View {
 			ContentUnavailableView(
 				"Маршрут недоступен",
 				systemImage: "map",
-				description: Text("В этой прогулке нет записанных точек.")
+				description: Text(walk.points.isEmpty ? "В этой прогулке нет записанных точек." : "Недостаточно последовательных точек для построения линии.")
 			)
 			.frame(width: cardRect.width, height: cardRect.height)
 			.background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 28))
@@ -315,6 +432,22 @@ private struct WalkDetailContent: View {
 				isExpanded = false
 			}
 		}
+	}
+
+	private func statistics(_ summary: WalkRouteDTO.Summary) -> some View {
+		VStack(alignment: .leading, spacing: 10) {
+			LabeledContent("Расстояние", value: summary.distanceM < 1000
+				? "\(Int(summary.distanceM.rounded())) м"
+				: "\((summary.distanceM / 1000).formatted(.number.precision(.fractionLength(2)))) км")
+			LabeledContent("Длительность", value: Duration.seconds(summary.elapsedDurationS).formatted(.time(pattern: .hourMinuteSecond)))
+			LabeledContent("Время с GPS", value: Duration.seconds(summary.observedDurationS).formatted(.time(pattern: .hourMinuteSecond)))
+			if let speed = summary.averageSpeedKmh {
+				LabeledContent("Средняя скорость", value: "\(speed.formatted(.number.precision(.fractionLength(1)))) км/ч")
+			}
+		}
+		.monospacedDigit()
+		.padding(20)
+		.background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 20))
 	}
 
 	private var dates: some View {
@@ -440,7 +573,7 @@ private struct WalkRouteMap: View {
 	let onCameraChange: (MapCamera) -> Void
 
 	var body: some View {
-		let line = route.polyline
+		let lines = route.polylines
 		Map(
 			position: $cameraPosition,
 			bounds: MapCameraBounds(
@@ -448,12 +581,18 @@ private struct WalkRouteMap: View {
 				maximumDistance: zoomScale.maxDistance
 			)
 		) {
-			if let line {
-				MapPolyline(line).stroke(.blue, lineWidth: 5)
-			} else if let point = route.coordinates.first {
-				Marker("Точка прогулки", coordinate: point)
+			if lines.isEmpty {
+				if let point = route.coordinates.first {
+					Marker("Точка прогулки", coordinate: point)
+				}
+			} else {
+				ForEach(lines.indices, id: \.self) { index in
+					MapPolyline(lines[index]).stroke(.blue, lineWidth: 5)
+				}
 			}
 		}
+		// Значки заведений могут целиком закрыть короткий участок трека.
+		.mapStyle(.standard(pointsOfInterest: .excludingAll))
 		.onMapCameraChange(frequency: .continuous) { context in
 			onCameraChange(context.camera)
 		}
@@ -466,8 +605,12 @@ private struct WalkRouteMap: View {
 		insets: EdgeInsets
 	) -> MapCameraPosition {
 		let baseRect: MKMapRect
-		if let line = route.polyline {
-			let bounds = line.boundingMapRect
+		let lines = route.polylines
+		if let firstLine = lines.first {
+			var bounds = firstLine.boundingMapRect
+			for line in lines.dropFirst() {
+				bounds = bounds.union(line.boundingMapRect)
+			}
 			let dx = max(500, bounds.width * 0.1)
 			let dy = max(500, bounds.height * 0.1)
 			baseRect = bounds.insetBy(dx: -dx, dy: -dy)
@@ -508,14 +651,38 @@ private struct WalkRouteMap: View {
 }
 
 #Preview {
-	var walk = Walk()
+	let walk = Walk()
 	let routePoints: [GPSPoint] = [
-		GPSPoint(measuredAt: Date(), latitude: 55.7570, longitude: 37.6150, horizontalAccuracy: 5.0, walk: walk),
-		GPSPoint(measuredAt: Date().addingTimeInterval(60), latitude: 55.7578, longitude: 37.6140, horizontalAccuracy: 4.5, walk: walk),
-		GPSPoint(measuredAt: Date().addingTimeInterval(120), latitude: 55.7586, longitude: 37.6130, horizontalAccuracy: 5.0, walk: walk),
-		GPSPoint(measuredAt: Date().addingTimeInterval(180), latitude: 55.7594, longitude: 37.6120, horizontalAccuracy: 6.0, walk: walk),
-		GPSPoint(measuredAt: Date().addingTimeInterval(240), latitude: 55.7602, longitude: 37.6110, horizontalAccuracy: 4.0, walk: walk)
+		GPSPoint(measuredAt: walk.startedAt, latitude: 55.7570, longitude: 37.6150, horizontalAccuracy: 5.0, walk: walk),
+		GPSPoint(measuredAt: walk.startedAt.addingTimeInterval(60), latitude: 55.7578, longitude: 37.6140, horizontalAccuracy: 4.5, walk: walk),
+		GPSPoint(measuredAt: walk.startedAt.addingTimeInterval(120), latitude: 55.7586, longitude: 37.6130, horizontalAccuracy: 5.0, walk: walk),
+		GPSPoint(measuredAt: walk.startedAt.addingTimeInterval(180), latitude: 55.7594, longitude: 37.6120, horizontalAccuracy: 6.0, walk: walk),
+		GPSPoint(measuredAt: walk.startedAt.addingTimeInterval(240), latitude: 55.7602, longitude: 37.6110, horizontalAccuracy: 4.0, walk: walk)
 	]
 	walk.points = routePoints
-	return WalkDetailView(walk: walk)
+	return WalkDetailView(walk: walk).environment(WalkSyncService())
+}
+
+#Preview("Маршрут с разрывом") {
+	let walk = Walk()
+	walk.endedAt = walk.startedAt.addingTimeInterval(430)
+	let segmentCoordinates = [
+		[[30.3200, 59.9302], [30.3214, 59.9305]],
+		[[30.3236, 59.9314], [30.3250, 59.9317]]
+	]
+	let route = WalkRouteDTO(
+		walkId: walk.id,
+		processingVersion: 1,
+		features: segmentCoordinates.map { coordinates in
+			.init(geometry: .init(type: "LineString", coordinates: coordinates))
+		},
+		gaps: [.init(durationS: 290)],
+		summary: .init(
+			distanceM: 170,
+			elapsedDurationS: 430,
+			observedDurationS: 120,
+			averageSpeedKmh: 5.1
+		)
+	)
+	return WalkDetailView(walk: walk, route: WalkRoute(serverRoute: route)).environment(WalkSyncService())
 }

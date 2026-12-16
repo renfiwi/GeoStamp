@@ -1,0 +1,68 @@
+{
+    "type": "FeatureCollection",
+    "walk_id": "ce79d2f3-bbe7-48cf-8bc7-5e562afadda2",
+    "processing_version": 1,
+    "features": [
+        {
+            "type": "Feature",
+            "geometry": {
+                "type": "LineString",
+                "coordinates": [
+                    [
+                        30.32,
+                        59.93
+                    ],
+                    [
+                        30.3201,
+                        59.9301
+                    ]
+                ]
+            },
+            "properties": {
+                "distance_m": 12.465644,
+                "observed_duration_s": 10.0,
+                "average_speed_kmh": 4.48763184,
+                "started_at": "2026-12-02T12:00:00Z",
+                "ended_at": "2026-12-02T12:00:10Z",
+                "mode": "unknown"
+            }
+        },
+        {
+            "type": "Feature",
+            "geometry": {
+                "type": "LineString",
+                "coordinates": [
+                    [
+                        30.325,
+                        59.932
+                    ],
+                    [
+                        30.3251,
+                        59.9321
+                    ]
+                ]
+            },
+            "properties": {
+                "distance_m": 12.46549607,
+                "observed_duration_s": 10.0,
+                "average_speed_kmh": 4.4875785852,
+                "started_at": "2026-12-02T12:05:00Z",
+                "ended_at": "2026-12-02T12:05:10Z",
+                "mode": "unknown"
+            }
+        }
+    ],
+    "gaps": [
+        {
+            "started_at": "2026-12-02T12:00:10Z",
+            "ended_at": "2026-12-02T12:05:00Z",
+            "duration_s": 290.0
+        }
+    ],
+    "summary": {
+        "distance_m": 24.931140069999998,
+        "observed_duration_s": 20.0,
+        "average_speed_kmh": 4.4876052126,
+        "elapsed_duration_s": 360.0
+    }
+}

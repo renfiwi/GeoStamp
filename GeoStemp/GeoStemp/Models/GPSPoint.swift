@@ -18,13 +18,14 @@ final class GPSPoint {
 	var walk: Walk?
 
 	init(
+		id: UUID = UUID(),
 		measuredAt: Date,
 		latitude: Double,
 		longitude: Double,
 		horizontalAccuracy: Double,
 		walk: Walk
 	) {
-		self.id = UUID()
+		self.id = id
 		self.measuredAt = measuredAt
 		self.latitude = latitude
 		self.longitude = longitude

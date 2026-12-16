@@ -6,6 +6,15 @@ import CoreLocation
 
 struct ContentView: View {
 	@Namespace private var mapScope
+	@Environment(\.scenePhase) private var scenePhase
+	@State private var syncService = WalkSyncService()
+
+	private struct QueueKey: Equatable {
+		let active: Bool
+		let ids: [UUID]
+		let attempt: Int
+	}
+
 	@Environment(\.openURL) private var openURL
 	@Environment(\.modelContext) private var context
 	@Query(filter: #Predicate<Walk> { $0.endedAt == nil })
@@ -21,9 +30,10 @@ struct ContentView: View {
 	@State private var showsWalkHistory = false
 	
 	
-	private var routeLine: MKPolyline? {
-		guard let walk = activeWalks.first ?? completedWalks.first else { return nil }
-		return WalkRoute(points: walk.points).polyline
+	private var routeLines: [MKPolyline] {
+		guard let walk = activeWalks.first ?? completedWalks.first else { return [] }
+		if let dto = walk.savedRoute { return WalkRoute(serverRoute: dto).polylines }
+		return WalkRoute(points: walk.points).polylines
 	}
 	
 	var body: some View {
@@ -44,14 +54,23 @@ struct ContentView: View {
 					WalkHistoryView(walks: completedWalks)
 				}
 		}
+		.environment(syncService)
+		.task(id: QueueKey(active: scenePhase == .active, ids: completedWalks.map(\.id), attempt: syncService.attempt)) {
+			guard scenePhase == .active else { return }
+			await syncService.run(completedWalks, context: context)
+		}
+		.onChange(of: syncService.storageError) { _, message in
+			if let message { saveError = message }
+		}
 	}
-	
+
 	private var recordingMap: some View {
-		ZStack() {
+		let lines = routeLines
+		return ZStack {
 			Map(position: $position, scope: mapScope) {
 				UserAnnotation()
-				if let routeLine {
-					MapPolyline(routeLine).stroke(.blue, lineWidth: 5)
+				ForEach(lines.indices, id: \.self) { index in
+					MapPolyline(lines[index]).stroke(.blue, lineWidth: 5)
 				}
 			}
 		}.overlay(alignment: .bottom) {
@@ -63,9 +82,11 @@ struct ContentView: View {
 				Button(activeWalks.isEmpty ? "Начать прогулку" : "Завершить") {
 					toggleWalk()
 				}.buttonStyle(.glassProminent)
-				if let routeLine {
+				if let firstLine = lines.first {
 					Button("Показать маршрут") {
-						let bounds = routeLine.boundingMapRect
+						let bounds = lines.dropFirst().reduce(firstLine.boundingMapRect) {
+							$0.union($1.boundingMapRect)
+						}
 						position = .rect(bounds.insetBy(dx: -500, dy: -500))
 					}
 				}
@@ -107,9 +128,8 @@ struct ContentView: View {
 		.task(id: activeWalks.first?.id) {
 			syncRecording()
 		}
-		
 	}
-	
+
 	private func toggleWalk() {
 		saveError = nil
 		

@@ -6,8 +6,13 @@
 	objectVersion = 90;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		AA5511000000000000000001 /* ../fixtures/walk_with_gap.json in Resources */ = {isa = PBXBuildFile; fileRef = AA5511000000000000000002 /* ../fixtures/walk_with_gap.json */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		000000000000000000000120 /* GeoStemp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GeoStemp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA5511000000000000000002 /* ../fixtures/walk_with_gap.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = ../fixtures/walk_with_gap.json; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -43,6 +48,7 @@
 		000000000000000000000001 = {
 			isa = PBXGroup;
 			children = (
+				AA5511000000000000000002 /* ../fixtures/walk_with_gap.json */,
 				000000000000000000000010 /* GeoStemp */,
 				000000000000000000000020 /* Products */,
 			);
@@ -115,6 +121,7 @@
 		000000000000000140000000 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
+				AA5511000000000000000001 /* ../fixtures/walk_with_gap.json in Resources */,
 			);
 		};
 /* End PBXResourcesBuildPhase section */
@@ -271,6 +278,7 @@
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
+				GEOSTEMP_API_URL = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = GeoStemp/Info.plist;
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Геопозиция нужна, чтобы показать вас на карте и записывать начатую прогулку при свёрнутом приложении или заблокированном экране.";
@@ -313,6 +321,7 @@
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
+				EXCLUDED_SOURCE_FILE_NAMES = walk_with_gap.json;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = GeoStemp/Info.plist;
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Геопозиция нужна, чтобы показать вас на карте и записывать начатую прогулку при свёрнутом приложении или заблокированном экране.";

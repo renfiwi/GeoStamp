@@ -7,8 +7,7 @@
 
 import Foundation
 
-// sub structs
-struct GPSPointDTO: Encodable {
+struct GPSPointDTO: Codable {
 	let id: UUID
 	let measured_at: Date
 	let latitude: Double
@@ -24,7 +23,20 @@ struct GPSPointDTO: Encodable {
 	}
 }
 
-struct ExpectedCounts: Encodable {
+struct MotionEventDTO: Codable {
+	let id: UUID
+	let started_at: Date
+	let activity: String
+}
+
+struct PedometerIntervalDTO: Codable {
+	let id: UUID
+	let started_at: Date
+	let ended_at: Date
+	let steps: Int
+}
+
+struct ExpectedCounts: Codable, Equatable {
 	let gps_points: Int
 	let motion_events: Int
 	let pedometer_intervals: Int
@@ -40,14 +52,13 @@ enum EncodingErrors: Error {
 	case initFailed
 }
 
-// main DTO
-struct WalkDTO: Encodable {
+struct WalkDTO: Codable {
 	let walk_id: UUID
 	let started_at: Date
 	let ended_at: Date
 	let gps_points: [GPSPointDTO]
-	let motion_events: [String]
-	let pedometer_intervals: [String]
+	let motion_events: [MotionEventDTO]
+	let pedometer_intervals: [PedometerIntervalDTO]
 	let expected_counts: ExpectedCounts
 	
 	init(from model: Walk) throws {
@@ -56,8 +67,12 @@ struct WalkDTO: Encodable {
 		self.started_at = model.startedAt
 		self.ended_at = endDate
 		self.gps_points = model.points.map { GPSPointDTO(from: $0)}
-		self.motion_events = []
-		self.pedometer_intervals = []
+		self.motion_events = model.motionEvents.map {
+			MotionEventDTO(id: $0.id, started_at: $0.startedAt, activity: $0.activity)
+		}
+		self.pedometer_intervals = model.pedometerIntervals.map {
+			PedometerIntervalDTO(id: $0.id, started_at: $0.startedAt, ended_at: $0.endedAt, steps: $0.steps)
+		}
 		self.expected_counts = ExpectedCounts(gps_points.count, motion_events.count, pedometer_intervals.count)
 	}
 	

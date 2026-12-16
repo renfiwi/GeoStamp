@@ -6,6 +6,6 @@ import SwiftData
     var body: some Scene {
         WindowGroup {
             ContentView()
-		}.modelContainer(for: [Walk.self, GPSPoint.self])
+		}.modelContainer(for: [Walk.self, GPSPoint.self, MotionEvent.self, PedometerInterval.self])
     }
 }
