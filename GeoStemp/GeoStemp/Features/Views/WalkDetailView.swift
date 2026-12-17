@@ -69,6 +69,10 @@ private struct WalkDetailContent: View {
 	@Environment(\.dismiss) private var dismiss
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+	@State private var layer = TrackLayer.processed
+	@State private var selectedTime: Date?
+	private var rawRoute: WalkRoute? { layer == .processed ? nil : WalkRoute(points: walk.points) }
+
 	@State private var isExpanded = false
 	@State private var showSlider = false
 	@State private var showSliderContent = false
@@ -164,11 +168,13 @@ private struct WalkDetailContent: View {
 							.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
 							.transition(.opacity)
 					}
-					if let summary { statistics(summary) }
+					if let data = walk.savedRoute, data.processingVersion >= 2 {
+						WalkAnalysis(data: data, start: walk.startedAt, layer: $layer, selection: $selectedTime)
+					} else if let summary { statistics(summary) }
 					dates
 				}
 				.frame(maxWidth: cardRect.width)
-				.padding(.top, showsRouteStatus ? 12 : 24)
+				.padding(.top, 16)
 				.padding(.bottom, insets.bottom + 16)
 				.frame(maxWidth: .infinity)
 				.animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: showsRouteStatus)
@@ -197,8 +203,13 @@ private struct WalkDetailContent: View {
 		}
 		.frame(width: size.width, height: size.height, alignment: .topLeading)
 		.clipped()
-		.onChange(of: summary != nil) { _, received in
-			guard received, !isExpanded, !cameraPosition.positionedByUser else { return }
+		.onChange(of: layer) { _, _ in
+			selectedTime = nil
+			cameraPosition = WalkRouteMap.initialCameraPosition(for: rawRoute ?? route,
+				collapsedRect: cardRect, expandedSize: size, insets: insets)
+		}
+		.onChange(of: walk.savedRoute?.processingVersion) { _, received in
+			guard received != nil, !isExpanded, !cameraPosition.positionedByUser else { return }
 			cameraPosition = WalkRouteMap.initialCameraPosition(
 				for: route, collapsedRect: cardRect, expandedSize: size, insets: insets
 			)
@@ -266,7 +277,7 @@ private struct WalkDetailContent: View {
 		let margin = max(insets.leading, insets.trailing) + 20
 		let cardWidth = min(600, max(1, size.width - 2 * margin))
 		let cardTop = insets.top + 60
-		let cardHeight = min(cardWidth / 1.05, max(80, (size.height - cardTop - insets.bottom) * 0.55))
+		let cardHeight = min(cardWidth / 1.23, max(80, (size.height - cardTop - insets.bottom) * 0.42))
 		return CGRect(
 			x: (size.width - cardWidth) / 2,
 			y: cardTop,
@@ -326,7 +337,7 @@ private struct WalkDetailContent: View {
 		visibleRect: CGRect,
 		cornerRadius: CGFloat
 	) -> some View {
-		if route.coordinates.isEmpty {
+		if route.coordinates.isEmpty && rawRoute?.coordinates.isEmpty != false {
 			ContentUnavailableView(
 				"Маршрут недоступен",
 				systemImage: "map",
@@ -338,6 +349,10 @@ private struct WalkDetailContent: View {
 		} else {
 			WalkRouteMap(
 				route: route,
+				raw: rawRoute,
+				data: walk.savedRoute,
+				layer: layer,
+				selectedTime: selectedTime,
 				zoomScale: zoomScale,
 				cameraPosition: $cameraPosition,
 				onCameraChange: handleCameraChange
@@ -358,7 +373,7 @@ private struct WalkDetailContent: View {
 	}
 
 	private var header: some View {
-		Text("Прогулка")
+		Text(walk.exampleTitle != nil ? "Прогулка · Пример" : "Прогулка")
 			.font(.headline)
 			.accessibilityAddTraits(.isHeader)
 			.frame(maxWidth: .infinity, minHeight: 44)
@@ -457,6 +472,16 @@ private struct WalkDetailContent: View {
 				Divider()
 				walkDate("Завершение", date: endedAt)
 			}
+			#if DEBUG
+			Divider()
+			DisclosureGroup("Данные датчиков") {
+				LabeledContent("Точки GPS", value: String(walk.points.count))
+				LabeledContent("События активности", value: String(walk.motionEvents.count))
+				LabeledContent("Интервалы шагомера", value: String(walk.pedometerIntervals.count))
+				LabeledContent("Шаги", value: walk.stepTotal.map { String($0) } ?? "Нет данных")
+			}
+			.font(.subheadline)
+			#endif
 		}
 		.padding(20)
 		.frame(maxWidth: .infinity, alignment: .leading)
@@ -568,6 +593,10 @@ private struct MapZoomScale {
 
 private struct WalkRouteMap: View {
 	let route: WalkRoute
+	let raw: WalkRoute?
+	let data: WalkRouteDTO?
+	let layer: TrackLayer
+	let selectedTime: Date?
 	let zoomScale: MapZoomScale
 	@Binding var cameraPosition: MapCameraPosition
 	let onCameraChange: (MapCamera) -> Void
@@ -581,14 +610,41 @@ private struct WalkRouteMap: View {
 				maximumDistance: zoomScale.maxDistance
 			)
 		) {
-			if lines.isEmpty {
-				if let point = route.coordinates.first {
-					Marker("Точка прогулки", coordinate: point)
+			if let raw {
+				let originals = raw.polylines
+				ForEach(originals.indices, id: \.self) { i in
+					MapPolyline(originals[i]).stroke(.gray.opacity(0.85), style: StrokeStyle(lineWidth: 4, dash: [7,4]))
 				}
-			} else {
+				let rejected = data?.rejectedPoints ?? []
+				ForEach(rejected.indices, id: \.self) { i in
+					if let c = point(rejected[i].coordinate) {
+						Annotation("Исключено", coordinate: c) {
+							Image(systemName: "xmark.circle.fill").foregroundStyle(.white, .red).font(.title3)
+						}.annotationTitles(.hidden)
+					}
+				}
+			}
+			if layer != .original {
+				if lines.isEmpty, let first = route.coordinates.first {
+					Marker("Точка прогулки", coordinate: first)
+				}
 				ForEach(lines.indices, id: \.self) { index in
-					MapPolyline(lines[index]).stroke(.blue, lineWidth: 5)
+					MapPolyline(lines[index]).stroke(data?.color(at: index) ?? .blue, lineWidth: 5)
 				}
+				let stops = data?.stops ?? []
+				ForEach(stops.indices, id: \.self) { i in
+					if let c = point(stops[i].coordinate) {
+						Annotation("Остановка", coordinate: c, anchor: .bottom) {
+							Label(durationLabel(stops[i].durationS), systemImage: "pause.fill")
+								.font(.caption2.bold()).padding(6).background(.orange, in: .capsule).foregroundStyle(.black)
+						}.annotationTitles(.hidden)
+					}
+				}
+			}
+			if let c = data?.cursor(at: selectedTime, raw: layer == .original) {
+				Annotation("Выбранная точка", coordinate: c) {
+					Circle().fill(.blue).frame(width: 17, height: 17).overlay(Circle().stroke(.white, lineWidth: 3)).shadow(radius: 3)
+				}.annotationTitles(.hidden)
 			}
 		}
 		// Значки заведений могут целиком закрыть короткий участок трека.

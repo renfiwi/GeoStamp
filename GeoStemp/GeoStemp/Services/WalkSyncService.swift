@@ -26,7 +26,7 @@ final class WalkSyncService {
 		currentID = nil
 		let requested = retryID
 		retryID = nil
-		var queue = walks.filter { $0.endedAt != nil && ($0.syncStatus != .synced || $0.routeData == nil) }
+		var queue = walks.filter { $0.needsSync }
 		if let requested, let index = queue.firstIndex(where: { $0.id == requested }) {
 			let first = queue.remove(at: index)
 			queue.insert(first, at: 0)
@@ -53,7 +53,7 @@ final class WalkSyncService {
 	}
 
 	func sync(_ walk: Walk, context: ModelContext) async -> Bool {
-		guard walk.endedAt != nil, walk.syncStatus != .synced || walk.routeData == nil else { return false }
+		guard walk.needsSync else { return false }
 		let id = walk.id
 		do {
 			if walk.syncStatus != .uploaded && walk.syncStatus != .synced {
@@ -67,7 +67,8 @@ final class WalkSyncService {
 			let data = try await api.fetchRoute(walkID: id)
 			guard !Task.isCancelled, walk.modelContext != nil, !walk.isDeleted else { return false }
 			let dto = try await WalkRouteDTO.decodeAsync(data)
-			guard dto.walkId == id, WalkRoute(serverRoute: dto).segments.count == dto.features.count else {
+			guard !Task.isCancelled, walk.modelContext != nil, !walk.isDeleted else { return false }
+			guard dto.processingVersion >= (walk.routeVersion ?? 1), dto.walkId == id, WalkRoute(serverRoute: dto).segments.count == dto.features.count else {
 				throw WalkAPI.WalkAPIError.invalidResponse
 			}
 			walk.saveRoute(data, dto)

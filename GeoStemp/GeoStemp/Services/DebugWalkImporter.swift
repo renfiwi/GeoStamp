@@ -11,6 +11,31 @@ enum DebugWalkImporter {
 		return try insert(Data(contentsOf: url), in: context)
 	}
 
+	static func mixed(in context: ModelContext) throws -> Walk {
+		try loadProcessed(walk: "mixed", route: "route", in: context)
+	}
+
+	static func moscow(in context: ModelContext) throws -> Walk {
+		try loadProcessed(walk: "moscow_walk", route: "moscow_route", in: context)
+	}
+
+	private static func loadProcessed(walk: String, route: String, in context: ModelContext) throws -> Walk {
+		guard let input = Bundle.main.url(forResource: walk, withExtension: "json"),
+			  let output = Bundle.main.url(forResource: route, withExtension: "geojson") else {
+			throw CocoaError(.fileNoSuchFile)
+		}
+		let data = try Data(contentsOf: output)
+		let dto = try WalkRouteDTO.decode(data)
+		let walk = try insert(Data(contentsOf: input), in: context)
+		guard dto.walkId == walk.id else { throw CocoaError(.fileReadCorruptFile) }
+		try context.transaction {
+			walk.saveRoute(data, dto)
+			walk.lastSyncError = nil
+			walk.syncStatus = .synced
+		}
+		return walk
+	}
+
 	static func insert(_ data: Data, in context: ModelContext) throws -> Walk {
 		let decoder = JSONDecoder()
 		decoder.dateDecodingStrategy = .iso8601

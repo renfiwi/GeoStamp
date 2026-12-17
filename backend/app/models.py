@@ -53,7 +53,7 @@ class GPSPoint(InputModel):
 class MotionEvent(InputModel):
     id: UUID
     started_at: Timestamp
-    activity: Literal["walking", "running", "cycling", "automotive", "stationary", "unknown"]
+    activity: Literal["walking", "running", "cycling", "automotive", "scooter", "stationary", "unknown"]
 
 
 class PedometerInterval(InputModel):

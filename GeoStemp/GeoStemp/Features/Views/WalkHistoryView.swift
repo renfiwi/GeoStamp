@@ -23,7 +23,11 @@ struct WalkHistoryView: View {
 						WalkDetailView(walk: walk)
 					} label: {
 						VStack(alignment: .leading, spacing: 4) {
-							Text(walk.startedAt.formatted(date: .long, time: .shortened))
+							Text(walk.exampleTitle.map { "\($0) · Пример" } ?? walk.startedAt.formatted(.dateTime.day().month(.wide).year().hour().minute().locale(Locale(identifier: "ru_RU"))))
+							if let info = walk.savedRoute?.summary {
+								Text("\(distanceLabel(info.distanceM))   ·   \(durationLabel(info.elapsedDurationS))")
+									.font(.subheadline).foregroundStyle(.secondary)
+							}
 							if walk.syncStatus != .synced {
 								Text(walk.lastSyncError != nil ? "Синхронизация не завершена" :
 									(walk.syncStatus == .uploaded ? "Получение маршрута" : "Ожидает отправки"))
@@ -46,13 +50,20 @@ struct WalkHistoryView: View {
 		#if DEBUG
 		.toolbar {
 			ToolbarItem(placement: .topBarTrailing) {
-				Button("Импорт примера", systemImage: "square.and.arrow.down") {
-					do {
-						importedWalk = try DebugWalkImporter.load(in: context)
-					} catch {
-						importError = error.localizedDescription
+				Menu {
+					Button("Стромынка — Алексеевская", systemImage: "bus") {
+						do { importedWalk = try DebugWalkImporter.moscow(in: context) }
+						catch { importError = error.localizedDescription }
 					}
-				}
+					Button("Смешанный маршрут", systemImage: "figure.walk") {
+						do { importedWalk = try DebugWalkImporter.mixed(in: context) }
+						catch { importError = error.localizedDescription }
+					}
+					Button("Маршрут с разрывом", systemImage: "point.topleft.down.to.point.bottomright.curvepath") {
+						do { importedWalk = try DebugWalkImporter.load(in: context) }
+						catch { importError = error.localizedDescription }
+					}
+				} label: { Label("Импорт примера", systemImage: "square.and.arrow.down") }
 			}
 		}
 		.navigationDestination(item: $importedWalk) { walk in

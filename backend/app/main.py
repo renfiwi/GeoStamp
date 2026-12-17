@@ -3,18 +3,20 @@ from uuid import UUID
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from psycopg import OperationalError
 
 from .database import WalkConflict, ensure_route, load_route, open_database, store_walk
 from .models import WalkReceipt, WalkUpload
-from .trajectory import ProcessedRoute
+from .trajectory import PROCESSING_VERSION, ProcessedRoute
 
 app = FastAPI(
     title="GeoStemp",
-    version="1.0.0",
+    version="2.0.0",
     telemetry={"tracing": False, "metrics": False, "logs": False},
 )
+app.add_middleware(GZipMiddleware, minimum_size=4096, compresslevel=4)
 logger = logging.getLogger(__name__)
 
 
@@ -76,8 +78,22 @@ def put_walk(walk_id: UUID, upload: WalkUpload, response: Response) -> WalkRecei
 def get_route(walk_id: UUID) -> ProcessedRoute:
     with open_database() as conn:
         row = load_route(conn, walk_id)
+        if row and row[0] is not None and row[0].get("processing_version") != PROCESSING_VERSION:
+            ensure_route(conn, walk_id)
+            row = load_route(conn, walk_id)
     if row is None:
         raise HTTPException(status_code=404, detail="Walk not found")
     if row[0] is None:
         raise HTTPException(status_code=503, detail="Route is pending. Retry the original PUT.")
     return ProcessedRoute.model_validate(row[0])
+
+
+@app.post("/walks/{walk_id}/reprocess", responses={404: {"description": "Walk not found"}})
+def reprocess(walk_id: UUID) -> ProcessedRoute:
+    """Atomically replace a cached result using only stored observations."""
+    with open_database() as conn:
+        try:
+            ensure_route(conn, walk_id, force=True)
+        except LookupError as exc:
+            raise HTTPException(status_code=404, detail="Walk not found") from exc
+        return ProcessedRoute.model_validate(load_route(conn, walk_id)[0])

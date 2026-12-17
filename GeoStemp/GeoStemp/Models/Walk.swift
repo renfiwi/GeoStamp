@@ -20,6 +20,8 @@ final class Walk {
 	@Attribute(.unique) var id: UUID
 	var startedAt: Date
 	var endedAt: Date?
+	// A persisted stop request keeps the walk out of the upload queue until all streams are frozen.
+	var finishRequestedAt: Date?
 	@Relationship(deleteRule: .cascade, inverse: \GPSPoint.walk)
 	var points: [GPSPoint] = []
 	@Relationship(deleteRule: .cascade, inverse: \MotionEvent.walk)
@@ -37,6 +39,11 @@ final class Walk {
 	
 	@Transient private var cachedRoute: WalkRouteDTO?
 	
+	var routeVersion: Int?
+	var needsSync: Bool {
+		endedAt != nil && (syncStatus != .synced || routeData == nil || (routeVersion ?? 1) < 2)
+	}
+
 	var routeData: Data? {
 		didSet {
 			cachedRoute = nil
@@ -61,6 +68,7 @@ final class Walk {
 	func saveRoute(_ data: Data, _ dto: WalkRouteDTO) {
 		guard dto.walkId == id else { return }
 		routeData = data
+		routeVersion = dto.processingVersion
 		cachedRoute = dto
 	}
 }

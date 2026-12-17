@@ -1,0 +1,1234 @@
+{
+  "type": "FeatureCollection",
+  "walk_id": "00000000-0000-0000-0000-000000000385",
+  "processing_version": 2,
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            30.32,
+            59.93
+          ],
+          [
+            30.320124144681017,
+            59.93000889931734
+          ],
+          [
+            30.32025080814293,
+            59.92999186353005
+          ],
+          [
+            30.32037558989606,
+            59.93000321181823
+          ]
+        ]
+      },
+      "properties": {
+        "started_at": "2026-12-17T09:00:00Z",
+        "ended_at": "2026-12-17T09:00:15Z",
+        "distance_m": 21.436129448630773,
+        "observed_duration_s": 15.0,
+        "average_speed_kmh": 5.144671067671386,
+        "mode": "walking",
+        "transport_type": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            30.320626118067977,
+            59.93
+          ],
+          [
+            30.320750262748987,
+            59.93000889931734
+          ],
+          [
+            30.3208769262109,
+            59.92999186353005
+          ],
+          [
+            30.32100170796403,
+            59.93000321181823
+          ]
+        ]
+      },
+      "properties": {
+        "started_at": "2026-12-17T09:00:25Z",
+        "ended_at": "2026-12-17T09:00:40Z",
+        "distance_m": 21.436129448630773,
+        "observed_duration_s": 15.0,
+        "average_speed_kmh": 5.144671067671386,
+        "mode": "walking",
+        "transport_type": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            30.32100170796403,
+            59.93000321181823
+          ],
+          [
+            30.321005838001355,
+            59.92999660928708
+          ],
+          [
+            30.321000519417368,
+            59.92999926236964
+          ],
+          [
+            30.321002057238843,
+            59.930009028375736
+          ],
+          [
+            30.321001745522665,
+            59.92999189872562
+          ],
+          [
+            30.321001793891384,
+            59.930003199150775
+          ],
+          [
+            30.321001788741626,
+            59.929996611680316
+          ]
+        ]
+      },
+      "properties": {
+        "started_at": "2026-12-17T09:00:40Z",
+        "ended_at": "2026-12-17T09:01:10Z",
+        "distance_m": 0.0,
+        "observed_duration_s": 30.0,
+        "average_speed_kmh": 0.0,
+        "mode": "stopped",
+        "transport_type": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            30.321001788741626,
+            59.929996611680316
+          ],
+          [
+            30.3211835709254,
+            59.92999926204022
+          ],
+          [
+            30.321379361467564,
+            59.93000902840192
+          ],
+          [
+            30.321564892814564,
+            59.92999189872801
+          ],
+          [
+            30.321753195706776,
+            59.93000319914918
+          ],
+          [
+            30.32194095852057,
+            59.929996611680735
+          ],
+          [
+            30.32212880168572,
+            59.929999262040134
+          ],
+          [
+            30.322316637012904,
+            59.93000902840193
+          ],
+          [
+            30.322504472213012,
+            59.929991898728005
+          ],
+          [
+            30.32269230770561,
+            59.93000319914918
+          ],
+          [
+            30.32288014311041,
+            59.929996611680735
+          ]
+        ]
+      },
+      "properties": {
+        "started_at": "2026-12-17T09:01:10Z",
+        "ended_at": "2026-12-17T09:02:00Z",
+        "distance_m": 105.69951702440449,
+        "observed_duration_s": 50.0,
+        "average_speed_kmh": 7.610365225757123,
+        "mode": "transport",
+        "transport_type": "cycling"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            30.324669051878356,
+            59.93000448833034
+          ],
+          [
+            30.324669051878345,
+            59.93035156170693
+          ],
+          [
+            30.324669051878345,
+            59.930718734713544
+          ],
+          [
+            30.324669051878345,
+            59.93108593581998
+          ]
+        ]
+      },
+      "properties": {
+        "started_at": "2026-12-17T09:03:10Z",
+        "ended_at": "2026-12-17T09:03:25Z",
+        "distance_m": 120.48521260792265,
+        "observed_duration_s": 15.0,
+        "average_speed_kmh": 28.916451025901438,
+        "mode": "transport",
+        "transport_type": "automotive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            30.324669051878356,
+            59.931799820466786
+          ],
+          [
+            30.324669051878345,
+            59.932146893843374
+          ],
+          [
+            30.324669051878345,
+            59.93251406684999
+          ],
+          [
+            30.324669051878345,
+            59.932881267956425
+          ]
+        ]
+      },
+      "properties": {
+        "started_at": "2026-12-17T09:03:35Z",
+        "ended_at": "2026-12-17T09:03:50Z",
+        "distance_m": 120.48524564843403,
+        "observed_duration_s": 15.0,
+        "average_speed_kmh": 28.91645895562417,
+        "mode": "transport",
+        "transport_type": "automotive"
+      }
+    }
+  ],
+  "gaps": [
+    {
+      "started_at": "2026-12-17T09:00:15Z",
+      "ended_at": "2026-12-17T09:00:25Z",
+      "duration_s": 10.0,
+      "reason": "rejected_fix"
+    },
+    {
+      "started_at": "2026-12-17T09:02:00Z",
+      "ended_at": "2026-12-17T09:03:10Z",
+      "duration_s": 70.0,
+      "reason": "timeout"
+    },
+    {
+      "started_at": "2026-12-17T09:03:25Z",
+      "ended_at": "2026-12-17T09:03:35Z",
+      "duration_s": 10.0,
+      "reason": "rejected_fix"
+    }
+  ],
+  "unobserved_bounds": [],
+  "summary": {
+    "distance_m": 389.5422341780227,
+    "observed_duration_s": 140.0,
+    "average_speed_kmh": 10.016800307434869,
+    "elapsed_duration_s": 230.0,
+    "missing_duration_s": 90.0,
+    "moving_duration_s": 110.0,
+    "moving_average_speed_kmh": 12.748654936735289,
+    "step_count": 58,
+    "stop_count": 1,
+    "by_mode": {
+      "walking": {
+        "distance_m": 42.872258897261545,
+        "observed_duration_s": 30.0,
+        "average_speed_kmh": 5.144671067671386
+      },
+      "transport": {
+        "distance_m": 346.66997528076115,
+        "observed_duration_s": 80.0,
+        "average_speed_kmh": 15.600148887634253
+      },
+      "stopped": {
+        "distance_m": 0.0,
+        "observed_duration_s": 30.0,
+        "average_speed_kmh": 0.0
+      },
+      "unknown": {
+        "distance_m": 0.0,
+        "observed_duration_s": 0.0,
+        "average_speed_kmh": null
+      }
+    }
+  },
+  "stops": [
+    {
+      "started_at": "2026-12-17T09:00:40Z",
+      "ended_at": "2026-12-17T09:01:10Z",
+      "duration_s": 30.0,
+      "coordinate": [
+        30.321002057238843,
+        59.930009028375736
+      ]
+    }
+  ],
+  "rejected_points": [
+    {
+      "id": "00000000-0000-0000-0000-0000000004ba",
+      "measured_at": "2026-12-17T09:03:30Z",
+      "coordinate": [
+        30.324669051878356,
+        59.93142728904847
+      ],
+      "reason": "poor_accuracy"
+    },
+    {
+      "id": "00000000-0000-0000-0000-0000000003fc",
+      "measured_at": "2026-12-17T09:00:20Z",
+      "coordinate": [
+        30.334812164579606,
+        59.92999551166966
+      ],
+      "reason": "spike"
+    }
+  ],
+  "raw_timeline": [
+    {
+      "started_at": "2026-12-17T09:00:00Z",
+      "ended_at": "2026-12-17T09:00:05Z",
+      "start_coordinate": [
+        30.32,
+        59.93
+      ],
+      "end_coordinate": [
+        30.320125223613594,
+        59.93000897666068
+      ],
+      "speed_kmh": 5.092768459735232,
+      "mode": null,
+      "quality": "raw"
+    },
+    {
+      "started_at": "2026-12-17T09:00:05Z",
+      "ended_at": "2026-12-17T09:00:10Z",
+      "start_coordinate": [
+        30.320125223613594,
+        59.93000897666068
+      ],
+      "end_coordinate": [
+        30.320250447227192,
+        59.92999102333932
+      ],
+      "speed_kmh": 5.243262920139283,
+      "mode": null,
+      "quality": "raw"
+    },
+    {
+      "started_at": "2026-12-17T09:00:10Z",
+      "ended_at": "2026-12-17T09:00:15Z",
+      "start_coordinate": [
+        30.320250447227192,
+        59.92999102333932
+      ],
+      "end_coordinate": [
+        30.320375670840786,
+        59.93000448833034
+      ],
+      "speed_kmh": 5.156009063777562,
+      "mode": null,
+      "quality": "raw"
+    },
+    {
+      "started_at": "2026-12-17T09:00:15Z",
+      "ended_at": "2026-12-17T09:00:20Z",
+      "start_coordinate": [
+        30.320375670840786,
+        59.93000448833034
+      ],
+      "end_coordinate": [
+        30.334812164579606,
+        59.92999551166966
+      ],
+      "speed_kmh": 581.2256352049756,
+      "mode": null,
+      "quality": "rejected"
+    },
+    {
+      "started_at": "2026-12-17T09:00:20Z",
+      "ended_at": "2026-12-17T09:00:25Z",
+      "start_coordinate": [
+        30.334812164579606,
+        59.92999551166966
+      ],
+      "end_coordinate": [
+        30.320626118067977,
+        59.93
+      ],
+      "speed_kmh": 571.1421285149947,
+      "mode": null,
+      "quality": "rejected"
+    },
+    {
+      "started_at": "2026-12-17T09:00:25Z",
+      "ended_at": "2026-12-17T09:00:30Z",
+      "start_coordinate": [
+        30.320626118067977,
+        59.93
+      ],
+      "end_coordinate": [
+        30.320751341681575,
+        59.93000897666068
+      ],
+      "speed_kmh": 5.092768459735232,
+      "mode": null,
+      "quality": "raw"
+    },
+    {
+      "started_at": "2026-12-17T09:00:30Z",
+      "ended_at": "2026-12-17T09:00:35Z",
+      "start_coordinate": [
+        30.320751341681575,
+        59.93000897666068
+      ],
+      "end_coordinate": [
+        30.32087656529517,
+        59.92999102333932
+      ],
+      "speed_kmh": 5.243262920139283,
+      "mode": null,
+      "quality": "raw"
+    },
+    {
+      "started_at": "2026-12-17T09:00:35Z",
+      "ended_at": "2026-12-17T09:00:40Z",
+      "start_coordinate": [
+        30.32087656529517,
+        59.92999102333932
+      ],
+      "end_coordinate": [
+        30.321001788908767,
+        59.93000448833034
+      ],
+      "speed_kmh": 5.156009063777562,
+      "mode": null,
+      "quality": "raw"
+    },
+    {
+      "started_at": "2026-12-17T09:00:40Z",
+      "ended_at": "2026-12-17T09:00:45Z",
+      "start_coordinate": [
+        30.321001788908767,
+        59.93000448833034
+      ],
+      "end_coordinate": [
+        30.321001788908767,
+        59.92999551166966
+      ],
+      "speed_kmh": 0.720071431525805,
+      "mode": null,
+      "quality": "raw"
+    },
+    {
+      "started_at": "2026-12-17T09:00:45Z",
+      "ended_at": "2026-12-17T09:00:50Z",
+      "start_coordinate": [
+        30.321001788908767,
+        59.92999551166966
+      ],
+      "end_coordinate": [
+        30.321001788908767,
+        59.93
+      ],
+      "speed_kmh": 0.3600357156394837,
+      "mode": null,
+      "quality": "raw"
+    },
+    {
+      "started_at": "2026-12-17T09:00:50Z",
+      "ended_at": "2026-12-17T09:00:55Z",
+      "start_coordinate": [
+        30.321001788908767,
+        59.93
+      ],
+      "end_coordinate": [
+        30.321001788908767,
+        59.93000897666068
+      ],
+      "speed_kmh": 0.7200714320194799,
+      "mode": null,
+      "quality": "raw"
+    },
+    {
+      "started_at": "2026-12-17T09:00:55Z",
+      "ended_at": "2026-12-17T09:01:00Z",
+      "start_coordinate": [
+        30.321001788908767,
+        59.93000897666068
+      ],
+      "end_coordinate": [
+        30.321001788908767,
+        59.92999102333932
+      ],
+      "speed_kmh": 1.44014286305161,
+      "mode": null,
+      "quality": "raw"
+    },
+    {
+      "started_at": "2026-12-17T09:01:00Z",
+      "ended_at": "2026-12-17T09:01:05Z",
+      "start_coordinate": [
+        30.321001788908767,
+        59.92999102333932
+      ],
+      "end_coordinate": [
+        30.321001788908767,
+        59.93000448833034
+      ],
+      "speed_kmh": 1.0801071469184513,
+      "mode": null,
+      "quality": "raw"
+    },
+    {
+      "started_at": "2026-12-17T09:01:05Z",
+      "ended_at": "2026-12-17T09:01:10Z",
+      "start_coordinate": [
+        30.321001788908767,
+        59.93000448833034
+      ],
+      "end_coordinate": [
+        30.321001788908767,
+        59.92999551166966
+      ],
+      "speed_kmh": 0.720071431525805,
+      "mode": null,
+      "quality": "raw"
+    },
+    {
+      "started_at": "2026-12-17T09:01:10Z",
+      "ended_at": "2026-12-17T09:01:15Z",
+      "start_coordinate": [
+        30.321001788908767,
+        59.92999551166966
+      ],
+      "end_coordinate": [
+        30.32118962432916,
+        59.93
+      ],
+      "speed_kmh": 7.570975582003068,
+      "mode": null,
+      "quality": "raw"
+    },
+    {
+      "started_at": "2026-12-17T09:01:15Z",
+      "ended_at": "2026-12-17T09:01:20Z",
+      "start_coordinate": [
+        30.32118962432916,
+        59.93
+      ],
+      "end_coordinate": [
+        30.321377459749552,
+        59.93000897666068
+      ],
+      "speed_kmh": 7.596612746639101,
+      "mode": null,
+      "quality": "raw"
+    },
+    {
+      "started_at": "2026-12-17T09:01:20Z",
+      "ended_at": "2026-12-17T09:01:25Z",
+      "start_coordinate": [
+        30.321377459749552,
+        59.93000897666068
+      ],
+      "end_coordinate": [
+        30.321565295169947,
+        59.92999102333932
+      ],
+      "speed_kmh": 7.698314704401045,
+      "mode": null,
+      "quality": "raw"
+    },
+    {
+      "started_at": "2026-12-17T09:01:25Z",
+      "ended_at": "2026-12-17T09:01:30Z",
+      "start_coordinate": [
+        30.321565295169947,
+        59.92999102333932
+      ],
+      "end_coordinate": [
+        30.32175313059034,
+        59.93000448833034
+      ],
+      "speed_kmh": 7.639154206819951,
+      "mode": null,
+      "quality": "raw"
+    },
+    {
+      "started_at": "2026-12-17T09:01:30Z",
+      "ended_at": "2026-12-17T09:01:35Z",
+      "start_coordinate": [
+        30.32175313059034,
+        59.93000448833034
+      ],
+      "end_coordinate": [
+        30.321940966010732,
+        59.92999551166966
+      ],
+      "speed_kmh": 7.5966137634601,
+      "mode": null,
+      "quality": "raw"
+    },
+    {
+      "started_at": "2026-12-17T09:01:35Z",
+      "ended_at": "2026-12-17T09:01:40Z",
+      "start_coordinate": [
+        30.321940966010732,
+        59.92999551166966
+      ],
+      "end_coordinate": [
+        30.322128801431127,
+        59.93
+      ],
+      "speed_kmh": 7.570975582003068,
+      "mode": null,
+      "quality": "raw"
+    },
+    {
+      "started_at": "2026-12-17T09:01:40Z",
+      "ended_at": "2026-12-17T09:01:45Z",
+      "start_coordinate": [
+        30.322128801431127,
+        59.93
+      ],
+      "end_coordinate": [
+        30.32231663685152,
+        59.93000897666068
+      ],
+      "speed_kmh": 7.596612747778231,
+      "mode": null,
+      "quality": "raw"
+    },
+    {
+      "started_at": "2026-12-17T09:01:45Z",
+      "ended_at": "2026-12-17T09:01:50Z",
+      "start_coordinate": [
+        30.32231663685152,
+        59.93000897666068
+      ],
+      "end_coordinate": [
+        30.322504472271916,
+        59.92999102333932
+      ],
+      "speed_kmh": 7.698314704401045,
+      "mode": null,
+      "quality": "raw"
+    },
+    {
+      "started_at": "2026-12-17T09:01:50Z",
+      "ended_at": "2026-12-17T09:01:55Z",
+      "start_coordinate": [
+        30.322504472271916,
+        59.92999102333932
+      ],
+      "end_coordinate": [
+        30.322692307692307,
+        59.93000448833034
+      ],
+      "speed_kmh": 7.639154205687167,
+      "mode": null,
+      "quality": "raw"
+    },
+    {
+      "started_at": "2026-12-17T09:01:55Z",
+      "ended_at": "2026-12-17T09:02:00Z",
+      "start_coordinate": [
+        30.322692307692307,
+        59.93000448833034
+      ],
+      "end_coordinate": [
+        30.3228801431127,
+        59.92999551166966
+      ],
+      "speed_kmh": 7.596613764599229,
+      "mode": null,
+      "quality": "raw"
+    },
+    {
+      "started_at": "2026-12-17T09:03:10Z",
+      "ended_at": "2026-12-17T09:03:15Z",
+      "start_coordinate": [
+        30.324669051878356,
+        59.93000448833034
+      ],
+      "end_coordinate": [
+        30.324669051878356,
+        59.930354578096946
+      ],
+      "speed_kmh": 28.082786604767573,
+      "mode": null,
+      "quality": "raw"
+    },
+    {
+      "started_at": "2026-12-17T09:03:15Z",
+      "ended_at": "2026-12-17T09:03:20Z",
+      "start_coordinate": [
+        30.324669051878356,
+        59.930354578096946
+      ],
+      "end_coordinate": [
+        30.324669051878356,
+        59.93071813285458
+      ],
+      "speed_kmh": 29.16289537174515,
+      "mode": null,
+      "quality": "raw"
+    },
+    {
+      "started_at": "2026-12-17T09:03:20Z",
+      "ended_at": "2026-12-17T09:03:25Z",
+      "start_coordinate": [
+        30.324669051878356,
+        59.93071813285458
+      ],
+      "end_coordinate": [
+        30.324669051878356,
+        59.931086175942546
+      ],
+      "speed_kmh": 29.522932766026173,
+      "mode": null,
+      "quality": "raw"
+    },
+    {
+      "started_at": "2026-12-17T09:03:25Z",
+      "ended_at": "2026-12-17T09:03:30Z",
+      "start_coordinate": [
+        30.324669051878356,
+        59.931086175942546
+      ],
+      "end_coordinate": [
+        30.324669051878356,
+        59.93142728904847
+      ],
+      "speed_kmh": 27.362719655745828,
+      "mode": null,
+      "quality": "rejected"
+    },
+    {
+      "started_at": "2026-12-17T09:03:30Z",
+      "ended_at": "2026-12-17T09:03:35Z",
+      "start_coordinate": [
+        30.324669051878356,
+        59.93142728904847
+      ],
+      "end_coordinate": [
+        30.324669051878356,
+        59.931799820466786
+      ],
+      "speed_kmh": 29.88297177916211,
+      "mode": null,
+      "quality": "rejected"
+    },
+    {
+      "started_at": "2026-12-17T09:03:35Z",
+      "ended_at": "2026-12-17T09:03:40Z",
+      "start_coordinate": [
+        30.324669051878356,
+        59.931799820466786
+      ],
+      "end_coordinate": [
+        30.324669051878356,
+        59.93214991023339
+      ],
+      "speed_kmh": 28.082794305931692,
+      "mode": null,
+      "quality": "raw"
+    },
+    {
+      "started_at": "2026-12-17T09:03:40Z",
+      "ended_at": "2026-12-17T09:03:45Z",
+      "start_coordinate": [
+        30.324669051878356,
+        59.93214991023339
+      ],
+      "end_coordinate": [
+        30.324669051878356,
+        59.932513464991025
+      ],
+      "speed_kmh": 29.162903369051424,
+      "mode": null,
+      "quality": "raw"
+    },
+    {
+      "started_at": "2026-12-17T09:03:45Z",
+      "ended_at": "2026-12-17T09:03:50Z",
+      "start_coordinate": [
+        30.324669051878356,
+        59.932513464991025
+      ],
+      "end_coordinate": [
+        30.324669051878356,
+        59.93288150807899
+      ],
+      "speed_kmh": 29.522940862006017,
+      "mode": null,
+      "quality": "raw"
+    }
+  ],
+  "timeline": [
+    {
+      "started_at": "2026-12-17T09:00:00Z",
+      "ended_at": "2026-12-17T09:00:05Z",
+      "start_coordinate": [
+        30.32,
+        59.93
+      ],
+      "end_coordinate": [
+        30.320124144681017,
+        59.93000889931734
+      ],
+      "speed_kmh": 5.048888931822899,
+      "mode": "walking",
+      "quality": "smoothed"
+    },
+    {
+      "started_at": "2026-12-17T09:00:05Z",
+      "ended_at": "2026-12-17T09:00:10Z",
+      "start_coordinate": [
+        30.320124144681017,
+        59.93000889931734
+      ],
+      "end_coordinate": [
+        30.32025080814293,
+        59.92999186353005
+      ],
+      "speed_kmh": 5.279499039409778,
+      "mode": "walking",
+      "quality": "smoothed"
+    },
+    {
+      "started_at": "2026-12-17T09:00:10Z",
+      "ended_at": "2026-12-17T09:00:15Z",
+      "start_coordinate": [
+        30.32025080814293,
+        59.92999186353005
+      ],
+      "end_coordinate": [
+        30.32037558989606,
+        59.93000321181823
+      ],
+      "speed_kmh": 5.10562523178148,
+      "mode": "walking",
+      "quality": "smoothed"
+    },
+    {
+      "started_at": "2026-12-17T09:00:25Z",
+      "ended_at": "2026-12-17T09:00:30Z",
+      "start_coordinate": [
+        30.320626118067977,
+        59.93
+      ],
+      "end_coordinate": [
+        30.320750262748987,
+        59.93000889931734
+      ],
+      "speed_kmh": 5.048888931822899,
+      "mode": "walking",
+      "quality": "smoothed"
+    },
+    {
+      "started_at": "2026-12-17T09:00:30Z",
+      "ended_at": "2026-12-17T09:00:35Z",
+      "start_coordinate": [
+        30.320750262748987,
+        59.93000889931734
+      ],
+      "end_coordinate": [
+        30.3208769262109,
+        59.92999186353005
+      ],
+      "speed_kmh": 5.279499039409778,
+      "mode": "walking",
+      "quality": "smoothed"
+    },
+    {
+      "started_at": "2026-12-17T09:00:35Z",
+      "ended_at": "2026-12-17T09:00:40Z",
+      "start_coordinate": [
+        30.3208769262109,
+        59.92999186353005
+      ],
+      "end_coordinate": [
+        30.32100170796403,
+        59.93000321181823
+      ],
+      "speed_kmh": 5.10562523178148,
+      "mode": "walking",
+      "quality": "smoothed"
+    },
+    {
+      "started_at": "2026-12-17T09:00:40Z",
+      "ended_at": "2026-12-17T09:00:45Z",
+      "start_coordinate": [
+        30.32100170796403,
+        59.93000321181823
+      ],
+      "end_coordinate": [
+        30.321005838001355,
+        59.92999660928708
+      ],
+      "speed_kmh": 0.0,
+      "mode": "stopped",
+      "quality": "smoothed"
+    },
+    {
+      "started_at": "2026-12-17T09:00:45Z",
+      "ended_at": "2026-12-17T09:00:50Z",
+      "start_coordinate": [
+        30.321005838001355,
+        59.92999660928708
+      ],
+      "end_coordinate": [
+        30.321000519417368,
+        59.92999926236964
+      ],
+      "speed_kmh": 0.0,
+      "mode": "stopped",
+      "quality": "smoothed"
+    },
+    {
+      "started_at": "2026-12-17T09:00:50Z",
+      "ended_at": "2026-12-17T09:00:55Z",
+      "start_coordinate": [
+        30.321000519417368,
+        59.92999926236964
+      ],
+      "end_coordinate": [
+        30.321002057238843,
+        59.930009028375736
+      ],
+      "speed_kmh": 0.0,
+      "mode": "stopped",
+      "quality": "smoothed"
+    },
+    {
+      "started_at": "2026-12-17T09:00:55Z",
+      "ended_at": "2026-12-17T09:01:00Z",
+      "start_coordinate": [
+        30.321002057238843,
+        59.930009028375736
+      ],
+      "end_coordinate": [
+        30.321001745522665,
+        59.92999189872562
+      ],
+      "speed_kmh": 0.0,
+      "mode": "stopped",
+      "quality": "smoothed"
+    },
+    {
+      "started_at": "2026-12-17T09:01:00Z",
+      "ended_at": "2026-12-17T09:01:05Z",
+      "start_coordinate": [
+        30.321001745522665,
+        59.92999189872562
+      ],
+      "end_coordinate": [
+        30.321001793891384,
+        59.930003199150775
+      ],
+      "speed_kmh": 0.0,
+      "mode": "stopped",
+      "quality": "smoothed"
+    },
+    {
+      "started_at": "2026-12-17T09:01:05Z",
+      "ended_at": "2026-12-17T09:01:10Z",
+      "start_coordinate": [
+        30.321001793891384,
+        59.930003199150775
+      ],
+      "end_coordinate": [
+        30.321001788741626,
+        59.929996611680316
+      ],
+      "speed_kmh": 0.0,
+      "mode": "stopped",
+      "quality": "smoothed"
+    },
+    {
+      "started_at": "2026-12-17T09:01:10Z",
+      "ended_at": "2026-12-17T09:01:15Z",
+      "start_coordinate": [
+        30.321001788741626,
+        59.929996611680316
+      ],
+      "end_coordinate": [
+        30.3211835709254,
+        59.92999926204022
+      ],
+      "speed_kmh": 7.32178893846398,
+      "mode": "transport",
+      "quality": "smoothed"
+    },
+    {
+      "started_at": "2026-12-17T09:01:15Z",
+      "ended_at": "2026-12-17T09:01:20Z",
+      "start_coordinate": [
+        30.3211835709254,
+        59.92999926204022
+      ],
+      "end_coordinate": [
+        30.321379361467564,
+        59.93000902840192
+      ],
+      "speed_kmh": 7.921522526966131,
+      "mode": "transport",
+      "quality": "smoothed"
+    },
+    {
+      "started_at": "2026-12-17T09:01:20Z",
+      "ended_at": "2026-12-17T09:01:25Z",
+      "start_coordinate": [
+        30.321379361467564,
+        59.93000902840192
+      ],
+      "end_coordinate": [
+        30.321564892814564,
+        59.92999189872801
+      ],
+      "speed_kmh": 7.594977373664632,
+      "mode": "transport",
+      "quality": "smoothed"
+    },
+    {
+      "started_at": "2026-12-17T09:01:25Z",
+      "ended_at": "2026-12-17T09:01:30Z",
+      "start_coordinate": [
+        30.321564892814564,
+        59.92999189872801
+      ],
+      "end_coordinate": [
+        30.321753195706776,
+        59.93000319914918
+      ],
+      "speed_kmh": 7.635231302878331,
+      "mode": "transport",
+      "quality": "smoothed"
+    },
+    {
+      "started_at": "2026-12-17T09:01:30Z",
+      "ended_at": "2026-12-17T09:01:35Z",
+      "start_coordinate": [
+        30.321753195706776,
+        59.93000319914918
+      ],
+      "end_coordinate": [
+        30.32194095852057,
+        59.929996611680735
+      ],
+      "speed_kmh": 7.577932539805377,
+      "mode": "transport",
+      "quality": "smoothed"
+    },
+    {
+      "started_at": "2026-12-17T09:01:35Z",
+      "ended_at": "2026-12-17T09:01:40Z",
+      "start_coordinate": [
+        30.32194095852057,
+        59.929996611680735
+      ],
+      "end_coordinate": [
+        30.32212880168572,
+        59.929999262040134
+      ],
+      "speed_kmh": 7.565709505655238,
+      "mode": "transport",
+      "quality": "smoothed"
+    },
+    {
+      "started_at": "2026-12-17T09:01:40Z",
+      "ended_at": "2026-12-17T09:01:45Z",
+      "start_coordinate": [
+        30.32212880168572,
+        59.929999262040134
+      ],
+      "end_coordinate": [
+        30.322316637012904,
+        59.93000902840193
+      ],
+      "speed_kmh": 7.602875156706996,
+      "mode": "transport",
+      "quality": "smoothed"
+    },
+    {
+      "started_at": "2026-12-17T09:01:45Z",
+      "ended_at": "2026-12-17T09:01:50Z",
+      "start_coordinate": [
+        30.322316637012904,
+        59.93000902840193
+      ],
+      "end_coordinate": [
+        30.322504472213012,
+        59.929991898728005
+      ],
+      "speed_kmh": 7.686220087049745,
+      "mode": "transport",
+      "quality": "smoothed"
+    },
+    {
+      "started_at": "2026-12-17T09:01:50Z",
+      "ended_at": "2026-12-17T09:01:55Z",
+      "start_coordinate": [
+        30.322504472213012,
+        59.929991898728005
+      ],
+      "end_coordinate": [
+        30.32269230770561,
+        59.93000319914918
+      ],
+      "speed_kmh": 7.616546823919016,
+      "mode": "transport",
+      "quality": "smoothed"
+    },
+    {
+      "started_at": "2026-12-17T09:01:55Z",
+      "ended_at": "2026-12-17T09:02:00Z",
+      "start_coordinate": [
+        30.32269230770561,
+        59.93000319914918
+      ],
+      "end_coordinate": [
+        30.32288014311041,
+        59.929996611680735
+      ],
+      "speed_kmh": 7.580848002461783,
+      "mode": "transport",
+      "quality": "smoothed"
+    },
+    {
+      "started_at": "2026-12-17T09:03:10Z",
+      "ended_at": "2026-12-17T09:03:15Z",
+      "start_coordinate": [
+        30.324669051878356,
+        59.93000448833034
+      ],
+      "end_coordinate": [
+        30.324669051878345,
+        59.93035156170693
+      ],
+      "speed_kmh": 27.840823978289574,
+      "mode": "transport",
+      "quality": "smoothed"
+    },
+    {
+      "started_at": "2026-12-17T09:03:15Z",
+      "ended_at": "2026-12-17T09:03:20Z",
+      "start_coordinate": [
+        30.324669051878345,
+        59.93035156170693
+      ],
+      "end_coordinate": [
+        30.324669051878345,
+        59.930718734713544
+      ],
+      "speed_kmh": 29.45313669662618,
+      "mode": "transport",
+      "quality": "smoothed"
+    },
+    {
+      "started_at": "2026-12-17T09:03:20Z",
+      "ended_at": "2026-12-17T09:03:25Z",
+      "start_coordinate": [
+        30.324669051878345,
+        59.930718734713544
+      ],
+      "end_coordinate": [
+        30.324669051878345,
+        59.93108593581998
+      ],
+      "speed_kmh": 29.45539240278855,
+      "mode": "transport",
+      "quality": "smoothed"
+    },
+    {
+      "started_at": "2026-12-17T09:03:35Z",
+      "ended_at": "2026-12-17T09:03:40Z",
+      "start_coordinate": [
+        30.324669051878356,
+        59.931799820466786
+      ],
+      "end_coordinate": [
+        30.324669051878345,
+        59.932146893843374
+      ],
+      "speed_kmh": 27.840831613100328,
+      "mode": "transport",
+      "quality": "smoothed"
+    },
+    {
+      "started_at": "2026-12-17T09:03:40Z",
+      "ended_at": "2026-12-17T09:03:45Z",
+      "start_coordinate": [
+        30.324669051878345,
+        59.932146893843374
+      ],
+      "end_coordinate": [
+        30.324669051878345,
+        59.93251406684999
+      ],
+      "speed_kmh": 29.45314477352519,
+      "mode": "transport",
+      "quality": "smoothed"
+    },
+    {
+      "started_at": "2026-12-17T09:03:45Z",
+      "ended_at": "2026-12-17T09:03:50Z",
+      "start_coordinate": [
+        30.324669051878345,
+        59.93251406684999
+      ],
+      "end_coordinate": [
+        30.324669051878345,
+        59.932881267956425
+      ],
+      "speed_kmh": 29.455400480246986,
+      "mode": "transport",
+      "quality": "smoothed"
+    }
+  ]
+}

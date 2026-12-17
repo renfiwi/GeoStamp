@@ -5,3 +5,7 @@
 !fixtures/walk_with_gap.json
 **/__pycache__/
 **/.pytest_cache/
+
+!fixtures/stage2/
+!fixtures/stage2/mixed.json
+!fixtures/stage2/labels.json

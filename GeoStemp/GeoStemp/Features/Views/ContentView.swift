@@ -23,6 +23,14 @@ struct ContentView: View {
 	@Query(filter: #Predicate<Walk> { $0.endedAt != nil}, sort: \Walk.startedAt, order: .reverse)
 	private var completedWalks: [Walk]
 	
+	@State private var motionService = MotionService()
+	@State private var retryFinish = false
+	private struct RecordingKey: Equatable {
+		let id: UUID?
+		let cutoff: Date?
+		let retry: Bool
+	}
+
 	@State private var locationService = LocationService()
 	@State private var position: MapCameraPosition = .userLocation(fallback: .automatic)
 	@State private var saveError: String?
@@ -30,12 +38,11 @@ struct ContentView: View {
 	@State private var showsWalkHistory = false
 	
 	
-	private var routeLines: [MKPolyline] {
-		guard let walk = activeWalks.first ?? completedWalks.first else { return [] }
-		if let dto = walk.savedRoute { return WalkRoute(serverRoute: dto).polylines }
+	private var activeRouteLines: [MKPolyline] {
+		guard let walk = activeWalks.first else { return [] }
 		return WalkRoute(points: walk.points).polylines
 	}
-	
+
 	var body: some View {
 		NavigationStack {
 			recordingMap
@@ -55,6 +62,9 @@ struct ContentView: View {
 				}
 		}
 		.environment(syncService)
+		.task(id: RecordingKey(id: activeWalks.first?.id, cutoff: activeWalks.first?.finishRequestedAt, retry: retryFinish)) {
+			await syncRecording()
+		}
 		.task(id: QueueKey(active: scenePhase == .active, ids: completedWalks.map(\.id), attempt: syncService.attempt)) {
 			guard scenePhase == .active else { return }
 			await syncService.run(completedWalks, context: context)
@@ -65,7 +75,7 @@ struct ContentView: View {
 	}
 
 	private var recordingMap: some View {
-		let lines = routeLines
+		let lines = activeRouteLines
 		return ZStack {
 			Map(position: $position, scope: mapScope) {
 				UserAnnotation()
@@ -76,12 +86,35 @@ struct ContentView: View {
 		}.overlay(alignment: .bottom) {
 			VStack(spacing: 8) {
 				if let walk = activeWalks.first {
-					Text("Точек записано: \(walk.points.count)")
-						.font(.footnote)
+					VStack(spacing: 4) {
+						Text("GPS · \(walk.points.count) точек")
+						if walk.finishRequestedAt == nil {
+							if motionService.activityUnavailable && motionService.stepsUnavailable {
+								Text("Данные движения недоступны")
+							} else {
+								let steps = walk.stepTotal.map { String($0) } ?? "—"
+								Text(motionService.stepsUnavailable ? "Шагомер недоступен" : "Шаги · \(steps)")
+								if motionService.activityUnavailable { Text("Данные активности недоступны") }
+							}
+						}
+					}
+					.font(.footnote)
+					.padding(.horizontal, 14)
+					.padding(.vertical, 8)
+					.background(.regularMaterial, in: .rect(cornerRadius: 16))
 				}
-				Button(activeWalks.isEmpty ? "Начать прогулку" : "Завершить") {
-					toggleWalk()
-				}.buttonStyle(.glassProminent)
+				if activeWalks.first?.finishRequestedAt != nil {
+					if retryFinish {
+						Button("Повторить сохранение") { retryFinish = false }
+							.buttonStyle(.glassProminent)
+					} else {
+						ProgressView("Сохраняем прогулку…")
+					}
+				} else {
+					Button(activeWalks.isEmpty ? "Начать прогулку" : "Завершить") {
+						toggleWalk()
+					}.buttonStyle(.glassProminent)
+				}
 				if let firstLine = lines.first {
 					Button("Показать маршрут") {
 						let bounds = lines.dropFirst().reduce(firstLine.boundingMapRect) {
@@ -125,16 +158,14 @@ struct ContentView: View {
 		.task {
 			locationService.requestPermissionIfNeeded()
 		}
-		.task(id: activeWalks.first?.id) {
-			syncRecording()
-		}
 	}
 
 	private func toggleWalk() {
 		saveError = nil
 		
 		if let walk = activeWalks.first {
-			walk.endedAt = .now
+			guard walk.finishRequestedAt == nil else { return }
+			walk.finishRequestedAt = max(Date.now, walk.startedAt)
 		} else {
 			guard canStartWalk() else { return }
 			context.insert(Walk())
@@ -164,17 +195,35 @@ struct ContentView: View {
 		}
 	}
 	
-	private func syncRecording() {
+	private func syncRecording() async {
+		guard !Task.isCancelled else { return }
 		guard let walk = activeWalks.first else {
 			locationService.stopRecording()
+			motionService.stop()
 			return
 		}
-		
+		if walk.finishRequestedAt != nil {
+			locationService.stopRecording()
+			guard !retryFinish else { return }
+			do {
+				try await motionService.finish(walk, in: context)
+			} catch is CancellationError {
+				return
+			} catch {
+				context.rollback()
+				retryFinish = true
+				saveError = "Не удалось завершить сохранение прогулки"
+			}
+			return
+		}
+		motionService.start(walk, in: context) { [errorMessage = $saveError] message in
+			errorMessage.wrappedValue = message
+		}
 		locationService.startRecording { [context, errorMessage = $saveError] locations in
-			guard walk.endedAt == nil else { return }
+			guard walk.endedAt == nil, walk.finishRequestedAt == nil else { return }
 			
 			let validLocations = locations.filter {
-				$0.timestamp >= walk.startedAt && $0.horizontalAccuracy >= 0
+				$0.timestamp >= walk.startedAt && $0.timestamp <= Date.now && $0.horizontalAccuracy >= 0
 			}
 			guard !validLocations.isEmpty else { return }
 			
