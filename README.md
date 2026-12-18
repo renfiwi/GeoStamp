@@ -18,7 +18,7 @@
 
 ## Быстрый запуск
 
-1. Открой [проект Xcode](GeoStemp/GeoStemp.xcodeproj/project.pbxproj) через `open GeoStemp/GeoStemp.xcodeproj` из корня репозитория и запусти схему `GeoStemp` в Debug.
+1. Откройте [проект Xcode](GeoStemp/GeoStemp.xcodeproj/project.pbxproj) через `open GeoStemp/GeoStemp.xcodeproj` из корня репозитория и запусти схему `GeoStemp` в Debug.
 2. В приложении открой **Настройки → Мои прогулки → Импорт примера → Стромынка — Алексеевская**. Это пример реального городского маршрута. Его можно открыть без сервера.
 
 Для обработки новых прогулок запусти сервер из корня репозитория.
