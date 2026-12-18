@@ -3,6 +3,16 @@ import MapKit
 struct WalkRoute {
 	private static let gapThreshold: TimeInterval = 60
 	let segments: [[CLLocationCoordinate2D]]
+	let polylines: [MKPolyline]
+	var firstPoint: CLLocationCoordinate2D? { segments.first?.first }
+
+	private init(segments: [[CLLocationCoordinate2D]]) {
+		self.segments = segments
+		polylines = segments.compactMap { segment in
+			guard segment.count >= 2 else { return nil }
+			return MKPolyline(coordinates: segment, count: segment.count)
+		}
+	}
 	
 	init(points: [GPSPoint]) {
 		let sortedPoints = points.sorted { first, second in
@@ -27,11 +37,11 @@ struct WalkRoute {
 		if !current.isEmpty {
 			sections.append(current)
 		}
-		segments = sections
+		self.init(segments: sections)
 	}
 	
 	init(serverRoute: WalkRouteDTO) {
-		self.segments = serverRoute.features.compactMap { feature -> [CLLocationCoordinate2D]? in
+		self.init(segments: serverRoute.features.compactMap { feature -> [CLLocationCoordinate2D]? in
 			let geometry = feature.geometry
 			guard geometry.type == "LineString", geometry.coordinates.count >= 2 else {
 				return nil
@@ -52,18 +62,6 @@ struct WalkRoute {
 			}
 			
 			return segment
-		}
-	}
-	
-	var coordinates: [CLLocationCoordinate2D] {
-		segments.flatMap {$0}
-	}
-	
-	
-	var polylines: [MKPolyline] {
-		segments.compactMap { segment -> MKPolyline? in
-			guard segment.count >= 2 else { return nil }
-			return MKPolyline(coordinates: segment, count: segment.count)
-		}
+		})
 	}
 }

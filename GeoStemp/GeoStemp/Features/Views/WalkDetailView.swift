@@ -33,16 +33,19 @@ struct WalkDetailView: View {
 	var body: some View {
 		let saved = walk.savedRoute
 		let state = loadState(saved)
+		let original = WalkRoute(points: walk.points)
+		let plots = saved.map { SpeedPlots($0, start: walk.startedAt) }
 		let displayedRoute: WalkRoute = switch state {
 		case .loaded(let processed): processed
-		default: route ?? WalkRoute(points: walk.points)
+		default: route ?? original
 		}
+		let strokes = RouteStroke.make(route: displayedRoute, data: saved)
 		GeometryReader { safeArea in
 			GeometryReader { proxy in
 				if proxy.size.width > 0, proxy.size.height > 0 {
 					WalkDetailContent(
 						walk: walk,
-						route: displayedRoute,
+						route: displayedRoute, strokes: strokes, original: original, plots: plots,
 						size: proxy.size,
 						insets: safeArea.safeAreaInsets,
 						routeLoadState: state,
@@ -60,6 +63,7 @@ struct WalkDetailView: View {
 private struct WalkDetailContent: View {
 	let walk: Walk
 	let route: WalkRoute
+	let strokes: [RouteStroke]
 	let size: CGSize
 	let insets: EdgeInsets
 	let routeLoadState: RouteLoadState
@@ -71,7 +75,9 @@ private struct WalkDetailContent: View {
 
 	@State private var layer = TrackLayer.processed
 	@State private var selectedTime: Date?
-	private var rawRoute: WalkRoute? { layer == .processed ? nil : WalkRoute(points: walk.points) }
+	let original: WalkRoute
+	let plots: SpeedPlots?
+	private var rawRoute: WalkRoute? { layer == .processed ? nil : original }
 
 	@State private var isExpanded = false
 	@State private var showSlider = false
@@ -79,36 +85,28 @@ private struct WalkDetailContent: View {
 	@State private var targetExpanded = false
 	@State private var transitionGeneration = 0
 
-	@State private var cameraPosition: MapCameraPosition
-	@State private var lastCamera: MapCamera?
-	@State private var zoomProgress: CGFloat = 0.5
-	@State private var isDraggingZoom = false
+	@State private var mapState: DetailMapState
 
 	private let controlButtonSize: CGFloat = 44
 	private let sliderHeight: CGFloat = 200
 	private let sliderGap: CGFloat = 18
 	private var controlsTotalHeight: CGFloat { controlButtonSize + sliderGap + sliderHeight }
-	private let zoomScale = MapZoomScale(minDistance: 400, maxDistance: 25_000)
 
 	init(
-		walk: Walk, route: WalkRoute, size: CGSize, insets: EdgeInsets,
+		walk: Walk, route: WalkRoute, strokes: [RouteStroke], original: WalkRoute, plots: SpeedPlots?, size: CGSize, insets: EdgeInsets,
 		routeLoadState: RouteLoadState, summary: WalkRouteDTO.Summary?, onRetry: @escaping () -> Void
 	) {
 		self.walk = walk
 		self.route = route
+		self.strokes = strokes
+		self.original = original
+		self.plots = plots
 		self.size = size
 		self.insets = insets
 		self.routeLoadState = routeLoadState
 		self.summary = summary
 		self.onRetry = onRetry
-		let cardRect = Self.cardRect(for: size, insets: insets)
-		let initial = WalkRouteMap.initialCameraPosition(
-			for: route,
-			collapsedRect: cardRect,
-			expandedSize: size,
-			insets: insets
-		)
-		_cameraPosition = State(initialValue: initial)
+		_mapState = State(initialValue: DetailMapState(route: route))
 	}
 
 	private var progress: CGFloat { isExpanded ? 1 : 0 }
@@ -168,8 +166,8 @@ private struct WalkDetailContent: View {
 							.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
 							.transition(.opacity)
 					}
-					if let data = walk.savedRoute, data.processingVersion >= 2 {
-						WalkAnalysis(data: data, start: walk.startedAt, layer: $layer, selection: $selectedTime)
+					if let data = walk.savedRoute, data.processingVersion >= 2, let plots {
+						WalkAnalysis(data: data, plots: plots, start: walk.startedAt, layer: $layer, selection: $selectedTime)
 					} else if let summary { statistics(summary) }
 					dates
 				}
@@ -193,7 +191,7 @@ private struct WalkDetailContent: View {
 				.allowsHitTesting(!isExpanded)
 				.accessibilityHidden(isExpanded)
 
-			if !route.coordinates.isEmpty {
+			if route.firstPoint != nil {
 				mapControls
 					.offset(
 						x: controlsRightX - controlButtonSize,
@@ -204,17 +202,29 @@ private struct WalkDetailContent: View {
 		.frame(width: size.width, height: size.height, alignment: .topLeading)
 		.clipped()
 		.onChange(of: layer) { _, _ in
-			selectedTime = nil
-			cameraPosition = WalkRouteMap.initialCameraPosition(for: rawRoute ?? route,
-				collapsedRect: cardRect, expandedSize: size, insets: insets)
+			if selectedTime == nil { restoreOverview() } else { selectedTime = nil }
+		}
+		.onChange(of: selectedTime) { _, time in
+			guard let time else {
+				restoreOverview()
+				return
+			}
+			guard let coordinate = walk.savedRoute?.cursor(at: time, raw: layer == .original) else { return }
+			let center = MKMapPoint(coordinate)
+			let width = MKMapPointsPerMeterAtLatitude(coordinate.latitude) * 350
+			let rect = MKMapRect(x: center.x - width / 2, y: center.y - width / 2,
+								 width: width, height: width)
+			mapState.position = .rect(rect)
 		}
 		.onChange(of: walk.savedRoute?.processingVersion) { _, received in
-			guard received != nil, !isExpanded, !cameraPosition.positionedByUser else { return }
-			cameraPosition = WalkRouteMap.initialCameraPosition(
-				for: route, collapsedRect: cardRect, expandedSize: size, insets: insets
-			)
+			guard received != nil, !isExpanded, !mapState.position.positionedByUser else { return }
+			restoreOverview()
 		}
 		.transaction { if reduceMotion { $0.animation = nil } }
+	}
+
+	private func restoreOverview() {
+		mapState.position = WalkRouteMap.initialCameraPosition(for: rawRoute ?? route)
 	}
 
 	private var showsRouteStatus: Bool {
@@ -292,11 +302,7 @@ private struct WalkDetailContent: View {
 				Color.clear
 					.frame(width: controlButtonSize, height: showSlider ? sliderHeight : controlButtonSize)
 					.overlay {
-						VerticalZoomSlider(
-							progress: zoomProgress,
-							isDragging: $isDraggingZoom,
-							onChange: applyZoom
-						)
+						VerticalZoomSlider(state: mapState)
 						.scaleEffect(showSliderContent ? 1 : 0.6, anchor: .bottom)
 						.opacity(showSliderContent ? 1 : 0)
 					}
@@ -312,32 +318,13 @@ private struct WalkDetailContent: View {
 		}
 	}
 
-	private func handleCameraChange(_ camera: MapCamera) {
-		lastCamera = camera
-		guard !isDraggingZoom else { return }
-		zoomProgress = zoomScale.progress(for: camera.distance)
-	}
-
-	private func applyZoom(_ newProgress: CGFloat) {
-		zoomProgress = newProgress
-		guard let camera = lastCamera else { return }
-		cameraPosition = .camera(
-			MapCamera(
-				centerCoordinate: camera.centerCoordinate,
-				distance: zoomScale.distance(for: newProgress),
-				heading: camera.heading,
-				pitch: camera.pitch
-			)
-		)
-	}
-
 	@ViewBuilder
 	private func mapLayer(
 		cardRect: CGRect,
 		visibleRect: CGRect,
 		cornerRadius: CGFloat
 	) -> some View {
-		if route.coordinates.isEmpty && rawRoute?.coordinates.isEmpty != false {
+		if route.firstPoint == nil && rawRoute?.firstPoint == nil {
 			ContentUnavailableView(
 				"Маршрут недоступен",
 				systemImage: "map",
@@ -349,26 +336,17 @@ private struct WalkDetailContent: View {
 		} else {
 			WalkRouteMap(
 				route: route,
+				strokes: strokes,
 				raw: rawRoute,
 				data: walk.savedRoute,
 				layer: layer,
 				selectedTime: selectedTime,
-				zoomScale: zoomScale,
-				cameraPosition: $cameraPosition,
-				onCameraChange: handleCameraChange
+				state: mapState,
+				mapSize: visibleRect.size
 			)
-			.safeAreaInset(edge: .top, spacing: 0) {
-				Color.clear.frame(height: insets.top)
-			}
-			.safeAreaInset(edge: .bottom, spacing: 0) {
-				Color.clear.frame(height: insets.bottom)
-			}
-			.frame(width: size.width, height: size.height)
-			.mask(alignment: .topLeading) {
-				RoundedRectangle(cornerRadius: cornerRadius)
-					.frame(width: visibleRect.width, height: visibleRect.height)
-					.offset(x: visibleRect.minX, y: visibleRect.minY)
-			}
+			.frame(width: visibleRect.width, height: visibleRect.height)
+			.clipShape(RoundedRectangle(cornerRadius: cornerRadius))
+			.offset(x: visibleRect.minX, y: visibleRect.minY)
 		}
 	}
 
@@ -410,6 +388,7 @@ private struct WalkDetailContent: View {
 		transitionGeneration += 1
 		let generation = transitionGeneration
 
+		mapState.resizing = !reduceMotion
 		if reduceMotion {
 			isExpanded = expanded
 			showSlider = expanded
@@ -422,6 +401,7 @@ private struct WalkDetailContent: View {
 				isExpanded = true
 			} completion: {
 				guard generation == transitionGeneration, targetExpanded else { return }
+				mapState.finishResize()
 				withAnimation(.spring(duration: 0.45, bounce: 0.2)) {
 					showSlider = true
 				}
@@ -437,15 +417,20 @@ private struct WalkDetailContent: View {
 				showSlider = false
 			} completion: {
 				guard generation == transitionGeneration, !targetExpanded else { return }
-				withAnimation(.smooth(duration: 0.32)) {
-					isExpanded = false
-				}
+				collapseMap(generation)
 			}
 		} else {
 			showSliderContent = false
-			withAnimation(.smooth(duration: 0.32)) {
-				isExpanded = false
-			}
+			collapseMap(generation)
+		}
+	}
+
+	private func collapseMap(_ generation: Int) {
+		withAnimation(.smooth(duration: 0.32)) {
+			isExpanded = false
+		} completion: {
+			guard generation == transitionGeneration, !targetExpanded else { return }
+			mapState.finishResize()
 		}
 	}
 
@@ -474,7 +459,7 @@ private struct WalkDetailContent: View {
 			}
 			#if DEBUG
 			Divider()
-			DisclosureGroup("Данные датчиков") {
+			WalkDisclosure(title: "Данные датчиков") {
 				LabeledContent("Точки GPS", value: String(walk.points.count))
 				LabeledContent("События активности", value: String(walk.motionEvents.count))
 				LabeledContent("Интервалы шагомера", value: String(walk.pedometerIntervals.count))
@@ -493,16 +478,15 @@ private struct WalkDetailContent: View {
 			Text(label)
 				.font(.subheadline)
 				.foregroundStyle(.secondary)
-			Text(date.formatted(date: .long, time: .shortened))
+			Text(date.formatted(.dateTime.day().month(.wide).year().hour().minute().locale(Locale(identifier: "ru_RU"))))
 		}
 		.accessibilityElement(children: .combine)
 	}
 }
 
 private struct VerticalZoomSlider: View {
-	let progress: CGFloat
-	@Binding var isDragging: Bool
-	let onChange: (CGFloat) -> Void
+	let state: DetailMapState
+	private var progress: CGFloat { state.zoomProgress }
 
 	@GestureState private var isGestureActive = false
 
@@ -542,9 +526,9 @@ private struct VerticalZoomSlider: View {
 						state = true
 					}
 					.onChanged { value in
-						if !isDragging { isDragging = true }
+						state.dragging = true
 						let raw = 1 - (value.location.y - thumbSize / 2) / usableHeight
-						onChange(min(1, max(0, raw)))
+						state.applyZoom(min(1, max(0, raw)))
 					}
 			)
 
@@ -555,18 +539,54 @@ private struct VerticalZoomSlider: View {
 		.padding(.vertical, 12)
 		.frame(width: 44)
 		.onChange(of: isGestureActive) { _, active in
-			isDragging = active
+			state.dragging = active
 		}
 		.accessibilityElement(children: .ignore)
 		.accessibilityLabel("Масштаб карты")
 		.accessibilityValue("\(Int((clamped * 100).rounded()))%")
 		.accessibilityAdjustableAction { direction in
 			switch direction {
-			case .increment: onChange(min(1, progress + 0.1))
-			case .decrement: onChange(max(0, progress - 0.1))
+			case .increment: state.applyZoom(min(1, progress + 0.1))
+			case .decrement: state.applyZoom(max(0, progress - 0.1))
 			@unknown default: break
 			}
 		}
+	}
+}
+
+@Observable
+private final class DetailMapState {
+	let scale = MapZoomScale()
+	var position: MapCameraPosition
+	var resizing = false
+	private(set) var zoomProgress: CGFloat = 0.5
+	@ObservationIgnored var dragging = false
+	@ObservationIgnored private(set) var latest: MapCameraUpdateContext?
+
+	init(route: WalkRoute) {
+		position = WalkRouteMap.initialCameraPosition(for: route)
+	}
+
+	func receive(_ context: MapCameraUpdateContext) {
+		latest = context
+		if !resizing { syncZoom() }
+	}
+
+	func finishResize() {
+		resizing = false
+		syncZoom()
+	}
+
+	private func syncZoom() {
+		guard !dragging, let camera = latest?.camera else { return }
+		zoomProgress = scale.progress(for: camera.distance)
+	}
+
+	func applyZoom(_ progress: CGFloat) {
+		guard var camera = latest?.camera else { return }
+		zoomProgress = progress
+		camera.distance = scale.distance(for: progress)
+		position = .camera(camera)
 	}
 }
 
@@ -593,21 +613,48 @@ private struct MapZoomScale {
 
 private struct WalkRouteMap: View {
 	let route: WalkRoute
+	let strokes: [RouteStroke]
 	let raw: WalkRoute?
 	let data: WalkRouteDTO?
 	let layer: TrackLayer
 	let selectedTime: Date?
-	let zoomScale: MapZoomScale
-	@Binding var cameraPosition: MapCameraPosition
-	let onCameraChange: (MapCamera) -> Void
+	@Bindable var state: DetailMapState
+	let mapSize: CGSize
+	@State private var leftFlags: Set<Int> = []
+
+	private func placeFlags(in rect: MKMapRect) {
+		guard rect.width > 0, rect.height > 0, let stops = data?.stops else { return }
+		let positions = stops.enumerated().compactMap { index, stop -> (Int, CGFloat, CGFloat)? in
+			guard let coordinate = point(stop.coordinate) else { return nil }
+			let p = MKMapPoint(coordinate)
+			guard rect.contains(p) else { return nil }
+			return (index, (p.x - rect.minX) / rect.width * mapSize.width,
+					(p.y - rect.minY) / rect.height * mapSize.height)
+		}.sorted { $0.1 < $1.1 }
+		var left = Set<Int>()
+		for (i, position) in positions.enumerated() {
+			let (index, x, y) = position
+			if x > mapSize.width - 80 {
+				left.insert(index)
+			} else if x > 80 {
+				for other in positions.dropFirst(i + 1) {
+					if other.1 - x > 78 { break }
+					if abs(other.2 - y) < 33 {
+						left.insert(index)
+						break
+					}
+				}
+			}
+		}
+		if leftFlags != left { leftFlags = left }
+	}
 
 	var body: some View {
-		let lines = route.polylines
 		Map(
-			position: $cameraPosition,
+			position: $state.position,
 			bounds: MapCameraBounds(
-				minimumDistance: zoomScale.minDistance,
-				maximumDistance: zoomScale.maxDistance
+				minimumDistance: state.scale.minDistance,
+				maximumDistance: state.scale.maxDistance
 			)
 		) {
 			if let raw {
@@ -625,18 +672,17 @@ private struct WalkRouteMap: View {
 				}
 			}
 			if layer != .original {
-				if lines.isEmpty, let first = route.coordinates.first {
+				if strokes.isEmpty, let first = route.firstPoint {
 					Marker("Точка прогулки", coordinate: first)
 				}
-				ForEach(lines.indices, id: \.self) { index in
-					MapPolyline(lines[index]).stroke(data?.color(at: index) ?? .blue, lineWidth: 5)
+				ForEach(strokes.indices, id: \.self) { index in
+					MapPolyline(strokes[index].line).stroke(strokes[index].gradient, lineWidth: 2.5)
 				}
 				let stops = data?.stops ?? []
 				ForEach(stops.indices, id: \.self) { i in
 					if let c = point(stops[i].coordinate) {
-						Annotation("Остановка", coordinate: c, anchor: .bottom) {
-							Label(durationLabel(stops[i].durationS), systemImage: "pause.fill")
-								.font(.caption2.bold()).padding(6).background(.orange, in: .capsule).foregroundStyle(.black)
+						Annotation("Остановка", coordinate: c, anchor: StopFlag.anchor) {
+							StopFlag(duration: stops[i].durationS, left: leftFlags.contains(i))
 						}.annotationTitles(.hidden)
 					}
 				}
@@ -649,17 +695,16 @@ private struct WalkRouteMap: View {
 		}
 		// Значки заведений могут целиком закрыть короткий участок трека.
 		.mapStyle(.standard(pointsOfInterest: .excludingAll))
-		.onMapCameraChange(frequency: .continuous) { context in
-			onCameraChange(context.camera)
+		.onMapCameraChange(frequency: .onEnd) { context in
+			state.receive(context)
+			if !state.resizing { placeFlags(in: context.rect) }
+		}
+		.onChange(of: state.resizing) { _, resizing in
+			if !resizing, let rect = state.latest?.rect { placeFlags(in: rect) }
 		}
 	}
 
-	static func initialCameraPosition(
-		for route: WalkRoute,
-		collapsedRect: CGRect,
-		expandedSize: CGSize,
-		insets: EdgeInsets
-	) -> MapCameraPosition {
+	static func initialCameraPosition(for route: WalkRoute) -> MapCameraPosition {
 		let baseRect: MKMapRect
 		let lines = route.polylines
 		if let firstLine = lines.first {
@@ -667,10 +712,10 @@ private struct WalkRouteMap: View {
 			for line in lines.dropFirst() {
 				bounds = bounds.union(line.boundingMapRect)
 			}
-			let dx = max(500, bounds.width * 0.1)
-			let dy = max(500, bounds.height * 0.1)
+			let dx = max(500, bounds.width * 0.16)
+			let dy = max(500, bounds.height * 0.18)
 			baseRect = bounds.insetBy(dx: -dx, dy: -dy)
-		} else if let point = route.coordinates.first {
+		} else if let point = route.firstPoint {
 			let center = MKMapPoint(point)
 			let span = MKMapPointsPerMeterAtLatitude(point.latitude) * 300
 			baseRect = MKMapRect(
@@ -683,26 +728,7 @@ private struct WalkRouteMap: View {
 			return .automatic
 		}
 
-		let mapPointsPerPoint = max(
-			baseRect.width / max(1, Double(collapsedRect.width)),
-			baseRect.height / max(1, Double(collapsedRect.height))
-		)
-
-		let fullMapWidth = Double(expandedSize.width) * mapPointsPerPoint
-		let fullMapHeight = Double(expandedSize.height) * mapPointsPerPoint
-
-		let safeCenterX = insets.leading + (expandedSize.width - insets.leading - insets.trailing) / 2
-		let safeCenterY = insets.top + (expandedSize.height - insets.top - insets.bottom) / 2
-		let offsetX = Double(safeCenterX - collapsedRect.midX) * mapPointsPerPoint
-		let offsetY = Double(safeCenterY - collapsedRect.midY) * mapPointsPerPoint
-
-		let alignedRect = MKMapRect(
-			x: baseRect.midX + offsetX - fullMapWidth / 2,
-			y: baseRect.midY + offsetY - fullMapHeight / 2,
-			width: fullMapWidth,
-			height: fullMapHeight
-		)
-		return .rect(alignedRect)
+		return .rect(baseRect)
 	}
 }
 

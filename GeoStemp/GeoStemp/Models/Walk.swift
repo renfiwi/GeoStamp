@@ -72,3 +72,18 @@ final class Walk {
 		cachedRoute = dto
 	}
 }
+
+extension Walk {
+	static let moscowID = UUID(uuidString: "8406A1E2-274D-4C0C-913C-F91BFE112502")!
+
+	// Older Debug builds could import these fixtures into the personal store.
+	var isFixture: Bool {
+		id == Self.moscowID ||
+		id.uuidString == "00000000-0000-0000-0000-000000000385" ||
+		id.uuidString == "CE79D2F3-BBE7-48CF-8BC7-5E562AFADDA2"
+	}
+
+	var exampleTitle: String? {
+		id == Self.moscowID ? "Стромынка — Алексеевская" : nil
+	}
+}

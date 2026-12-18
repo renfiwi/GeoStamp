@@ -2,20 +2,6 @@ import SwiftUI
 import Charts
 import MapKit
 
-extension Walk {
-	var exampleTitle: String? {
-		#if DEBUG
-		switch id.uuidString {
-		case "00000000-0000-0000-0000-000000000385": "Смешанный маршрут"
-		case "8406A1E2-274D-4C0C-913C-F91BFE112502": "Стромынка — Алексеевская"
-		default: nil
-		}
-		#else
-		nil
-		#endif
-	}
-}
-
 func durationLabel(_ value: Double) -> String {
 	let seconds = Int(value.rounded())
 	if seconds >= 3600 { return String(format: "%d:%02d:%02d", seconds/3600, seconds/60%60, seconds%60) }
@@ -90,6 +76,7 @@ extension WalkRouteDTO {
 
 struct WalkAnalysis: View {
 	let data: WalkRouteDTO
+	let plots: SpeedPlots
 	let start: Date
 	@Binding var layer: TrackLayer
 	@Binding var selection: Date?
@@ -142,14 +129,16 @@ struct WalkAnalysis: View {
 				}
 			}
 			Divider()
-			LabeledContent("В движении", value: durationLabel(info.movingDurationS ?? 0))
-			LabeledContent("Средняя в движении", value: speedLabel(info.movingAverageSpeedKmh))
-			LabeledContent("Средняя с остановками", value: speedLabel(info.averageSpeedKmh))
-			LabeledContent("Время с GPS", value: durationLabel(info.observedDurationS))
-			LabeledContent("Без данных", value: durationLabel(info.missingDurationS ?? 0))
-			LabeledContent("Остановки", value: String(data.stops?.count ?? 0))
+			WalkDisclosure(title: "Подробнее") {
+				LabeledContent("В движении", value: durationLabel(info.movingDurationS ?? 0))
+				LabeledContent("Средняя в движении", value: speedLabel(info.movingAverageSpeedKmh))
+				LabeledContent("Средняя с остановками", value: speedLabel(info.averageSpeedKmh))
+				LabeledContent("Время с GPS", value: durationLabel(info.observedDurationS))
+				LabeledContent("Без данных", value: durationLabel(info.missingDurationS ?? 0))
+				LabeledContent("Остановки", value: String(data.stops?.count ?? 0))
+			}
 		}.panel()
-		events
+		WalkEvents(rows: plots.events, start: start, selection: $selection).panel()
 	}
 
 	private func metric(_ label: String, _ value: String) -> some View {
@@ -162,8 +151,12 @@ struct WalkAnalysis: View {
 	}
 
 	private var speedChart: some View {
-		let raw = layer == .processed ? [] : data.rawTimeline ?? []
-		let processed = layer == .original ? [] : data.timeline ?? []
+		let raw = layer == .processed ? nil : plots.raw
+		let processed = layer == .original ? nil : plots.processed
+		let peak = (layer == .original ? raw : processed)?.peak
+		let highest = max(raw?.peak?.speedKmh ?? 0, processed?.peak?.speedKmh ?? 0)
+		let step = highest <= 10 ? 2.0 : highest <= 25 ? 5.0 : highest <= 50 ? 10.0 : 20.0
+		let maximum = max(step, ceil(highest / step) * step)
 		let end = start.addingTimeInterval(max(1, info.elapsedDurationS))
 		let strideSeconds = [1, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 14400]
 			.first { Double($0) * 4 >= info.elapsedDurationS } ?? max(1, Int(info.elapsedDurationS/3))
@@ -179,26 +172,34 @@ struct WalkAnalysis: View {
 					Text(sample == nil ? "Нет данных" : speedLabel(sample?.speedKmh)).bold()
 				} else { Text("км/ч").foregroundStyle(.secondary) }
 				Button {
-					let series = layer == .original ? raw : processed
 					if selection != nil { selection = nil }
-					else if let peak = series.max(by: { ($0.speedKmh ?? 0) < ($1.speedKmh ?? 0) }) {
+					else if let peak {
 						selection = peak.startedAt.addingTimeInterval(peak.endedAt.timeIntervalSince(peak.startedAt)/2)
 					}
 				} label: {
 					Image(systemName: selection == nil ? "scope" : "xmark.circle.fill")
 						.frame(width: 26, height: 26)
 				}.accessibilityLabel(selection == nil ? "Показать пик скорости" : "Снять выделение")
-				.disabled(processed.isEmpty && layer != .original && selection == nil)
+				.disabled(peak == nil && selection == nil)
 			}
 			Chart {
-				trace(raw, original: true)
-				trace(processed, original: false)
+				PointMark(x: .value("Время", start), y: .value("Скорость", 0.0))
+					.opacity(0).accessibilityHidden(true)
 				if let selection {
 					RuleMark(x: .value("Время", selection)).foregroundStyle(.secondary).lineStyle(.init(dash: [4,3]))
 				}
 			}
-			.chartXScale(domain: start...end)
-			.chartYScale(domain: .automatic(includesZero: true))
+			.chartXScale(domain: start...end, range: .plotDimension(padding: 0))
+			.chartYScale(domain: 0...maximum, range: .plotDimension(padding: 0))
+			.chartPlotStyle { plot in
+				plot.background {
+					Canvas { context, size in
+						raw?.draw(in: &context, size: size, maximum: maximum)
+						processed?.draw(in: &context, size: size, maximum: maximum)
+					}
+					.allowsHitTesting(false)
+				}
+			}
 			.chartXAxis {
 				AxisMarks(values: ticks) { tick in
 					AxisGridLine()
@@ -208,12 +209,25 @@ struct WalkAnalysis: View {
 				}
 			}
 			.chartXSelection(value: $selection)
+			.chartGesture { proxy in
+				DragGesture(minimumDistance: 0)
+					.onChanged { value in
+						let x = min(max(0, value.location.x), max(0, proxy.plotSize.width - 0.01))
+						proxy.selectXValue(at: x)
+					}
+			}
+			.accessibilityLabel("Скорость")
+			.accessibilityValue(selection.map { durationLabel($0.timeIntervalSince(start)) } ?? "Выберите время")
+			.accessibilityAdjustableAction { direction in
+				let delta = direction == .increment ? 5.0 : -5.0
+				selection = min(end.addingTimeInterval(-0.01), max(start, (selection ?? start).addingTimeInterval(delta)))
+			}
 			.frame(height: 124)
 			if layer == .comparison && selection == nil {
 				HStack {
-					Text("Пик GPS · " + speedLabel(raw.compactMap(\.speedKmh).max()))
+					Text("Пик GPS · " + speedLabel(raw?.peak?.speedKmh))
 					Spacer()
-					Text("После · " + speedLabel(processed.compactMap(\.speedKmh).max()))
+					Text("После · " + speedLabel(processed?.peak?.speedKmh))
 				}.font(.caption.weight(.medium)).minimumScaleFactor(0.7)
 			}
 			if layer == .comparison, let selection {
@@ -222,61 +236,20 @@ struct WalkAnalysis: View {
 		}.panel()
 	}
 
-	@ChartContentBuilder
-	private func trace(_ items: [WalkRouteDTO.Sample], original: Bool) -> some ChartContent {
-		ForEach(items.indices, id: \.self) { i in
-			let s = items[i]
-			let color = original ? Color.gray : Movement(s.mode).color
-			if let speed = s.speedKmh {
-				RectangleMark(xStart: .value("Начало", s.startedAt), xEnd: .value("Конец", s.endedAt),
-							  yStart: .value("Ноль", 0.0), yEnd: .value("км/ч", speed))
-					.foregroundStyle(color.opacity(0.16))
-				RuleMark(xStart: .value("Начало", s.startedAt), xEnd: .value("Конец", s.endedAt), y: .value("км/ч", speed))
-					.foregroundStyle(color).lineStyle(.init(lineWidth: 3))
-				if i > 0, items[i-1].endedAt == s.startedAt, let previous = items[i-1].speedKmh {
-					RuleMark(x: .value("Начало", s.startedAt), yStart: .value("Было", previous), yEnd: .value("Стало", speed))
-						.foregroundStyle(color).lineStyle(.init(lineWidth: 2))
-				}
-			}
-		}
-	}
-
 	@ViewBuilder private var exclusions: some View {
 		if let rejected = data.rejectedPoints?.sorted(by: { $0.measuredAt < $1.measuredAt }), !rejected.isEmpty {
 			VStack(alignment: .leading, spacing: 10) {
-				Text("Исключённые точки").font(.headline)
-				ForEach(rejected.indices, id: \.self) { i in
-					let p = rejected[i]
-					let reason = ["spike":"Скачок GPS", "poor_accuracy":"Низкая точность", "duplicate_time":"Повтор времени"][p.reason] ?? p.reason
-					LabeledContent(reason, value: durationLabel(p.measuredAt.timeIntervalSince(start)))
+				WalkDisclosure(title: "Исключённые точки (\(rejected.count))") {
+					ForEach(rejected.indices, id: \.self) { i in
+						let p = rejected[i]
+						let reason = ["spike":"Скачок GPS", "poor_accuracy":"Низкая точность", "duplicate_time":"Повтор времени"][p.reason] ?? p.reason
+						LabeledContent(reason, value: durationLabel(p.measuredAt.timeIntervalSince(start)))
+					}
 				}
 			}.panel()
 		}
 	}
 
-	private var events: some View {
-		let rows = data.features.compactMap(\.properties).map { item in
-			let title = ["cycling":"Велосипед", "automotive":"Автомобиль", "scooter":"Самокат"][item.transportType ?? ""] ?? Movement(item.mode).title
-			return (item.startedAt, title, item.observedDurationS, Movement(item.mode).color)
-		} + (data.gaps + (data.unobservedBounds ?? [])).compactMap { gap -> (Date,String,Double,Color)? in
-			guard let date = gap.startedAt else { return nil }
-			return (date, "Нет данных", gap.durationS, .secondary)
-		}
-		let ordered = rows.sorted { $0.0 < $1.0 }
-		return VStack(alignment: .leading, spacing: 12) {
-			Text("События").font(.headline)
-			ForEach(ordered.indices, id: \.self) { i in
-				let row = ordered[i]
-				HStack {
-					Text(durationLabel(row.0.timeIntervalSince(start))).foregroundStyle(.secondary)
-					Circle().fill(row.3).frame(width: 8, height: 8)
-					Text(row.1)
-					Spacer()
-					Text(durationLabel(row.2))
-				}
-			}
-		}.panel()
-	}
 }
 
 private extension View {

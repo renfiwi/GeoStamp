@@ -7,18 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		AA5511000000000000000001 /* ../fixtures/walk_with_gap.json in Resources */ = {isa = PBXBuildFile; fileRef = AA5511000000000000000002 /* ../fixtures/walk_with_gap.json */; };
-		AA5512000000000000000001 /* ../fixtures/stage2/mixed.json in Resources */ = {isa = PBXBuildFile; fileRef = AA5512000000000000000002 /* ../fixtures/stage2/mixed.json */; };
-		AA5513000000000000000001 /* ../fixtures/stage2/route.geojson in Resources */ = {isa = PBXBuildFile; fileRef = AA5513000000000000000002 /* ../fixtures/stage2/route.geojson */; };
 		AA5514000000000000000001 /* ../fixtures/moscow/moscow_walk.json in Resources */ = {isa = PBXBuildFile; fileRef = AA5514000000000000000002 /* ../fixtures/moscow/moscow_walk.json */; };
 		AA5515000000000000000001 /* ../fixtures/moscow/moscow_route.geojson in Resources */ = {isa = PBXBuildFile; fileRef = AA5515000000000000000002 /* ../fixtures/moscow/moscow_route.geojson */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		000000000000000000000120 /* GeoStemp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GeoStemp.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		AA5511000000000000000002 /* ../fixtures/walk_with_gap.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = ../fixtures/walk_with_gap.json; sourceTree = SOURCE_ROOT; };
-		AA5512000000000000000002 /* ../fixtures/stage2/mixed.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = ../fixtures/stage2/mixed.json; sourceTree = SOURCE_ROOT; };
-		AA5513000000000000000002 /* ../fixtures/stage2/route.geojson */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = ../fixtures/stage2/route.geojson; sourceTree = SOURCE_ROOT; };
 		AA5514000000000000000002 /* ../fixtures/moscow/moscow_walk.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = ../fixtures/moscow/moscow_walk.json; sourceTree = SOURCE_ROOT; };
 		AA5515000000000000000002 /* ../fixtures/moscow/moscow_route.geojson */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = ../fixtures/moscow/moscow_route.geojson; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
@@ -56,10 +50,7 @@
 		000000000000000000000001 = {
 			isa = PBXGroup;
 			children = (
-				AA5511000000000000000002 /* ../fixtures/walk_with_gap.json */,
-				AA5513000000000000000002 /* ../fixtures/stage2/route.geojson */,
 				AA5515000000000000000002 /* ../fixtures/moscow/moscow_route.geojson */,
-				AA5512000000000000000002 /* ../fixtures/stage2/mixed.json */,
 				AA5514000000000000000002 /* ../fixtures/moscow/moscow_walk.json */,
 				000000000000000000000010 /* GeoStemp */,
 				000000000000000000000020 /* Products */,
@@ -133,10 +124,7 @@
 		000000000000000140000000 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
-				AA5511000000000000000001 /* ../fixtures/walk_with_gap.json in Resources */,
-				AA5513000000000000000001 /* ../fixtures/stage2/route.geojson in Resources */,
 				AA5515000000000000000001 /* ../fixtures/moscow/moscow_route.geojson in Resources */,
-				AA5512000000000000000001 /* ../fixtures/stage2/mixed.json in Resources */,
 				AA5514000000000000000001 /* ../fixtures/moscow/moscow_walk.json in Resources */,
 			);
 		};
@@ -344,13 +332,6 @@
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
-				EXCLUDED_SOURCE_FILE_NAMES = (
-					walk_with_gap.json,
-					mixed.json,
-					route.geojson,
-					moscow_walk.json,
-					moscow_route.geojson,
-				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = GeoStemp/Info.plist;
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Для синхронизации прогулок с сервером GeoStemp в вашей локальной сети.";

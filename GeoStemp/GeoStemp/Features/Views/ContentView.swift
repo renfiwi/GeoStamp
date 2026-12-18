@@ -5,7 +5,7 @@ import UIKit
 import CoreLocation
 
 struct ContentView: View {
-	@Namespace private var mapScope
+	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 	@Environment(\.scenePhase) private var scenePhase
 	@State private var syncService = WalkSyncService()
 
@@ -21,7 +21,8 @@ struct ContentView: View {
 	private var activeWalks: [Walk]
 	
 	@Query(filter: #Predicate<Walk> { $0.endedAt != nil}, sort: \Walk.startedAt, order: .reverse)
-	private var completedWalks: [Walk]
+	private var storedWalks: [Walk]
+	private var completedWalks: [Walk] { storedWalks.filter { !$0.isFixture } }
 	
 	@State private var motionService = MotionService()
 	@State private var retryFinish = false
@@ -32,7 +33,8 @@ struct ContentView: View {
 	}
 
 	@State private var locationService = LocationService()
-	@State private var position: MapCameraPosition = .userLocation(fallback: .automatic)
+	@State private var camera = WalkMapCamera()
+	@State private var initialCenterPending = true
 	@State private var saveError: String?
 	@State private var showLocationAlert = false
 	@State private var showsWalkHistory = false
@@ -76,14 +78,17 @@ struct ContentView: View {
 
 	private var recordingMap: some View {
 		let lines = activeRouteLines
-		return ZStack {
-			Map(position: $position, scope: mapScope) {
-				UserAnnotation()
-				ForEach(lines.indices, id: \.self) { index in
-					MapPolyline(lines[index]).stroke(.blue, lineWidth: 5)
-				}
+		return Map(position: Binding(get: { camera.position }, set: { position in
+			if position.positionedByUser { cancelCentering() }
+			camera.position = position
+		}), interactionModes: [.pan, .zoom]) {
+			UserAnnotation()
+			ForEach(lines.indices, id: \.self) { index in
+				MapPolyline(lines[index]).stroke(.blue, lineWidth: 5)
 			}
-		}.overlay(alignment: .bottom) {
+		}
+		.onMapCameraChange { camera.visibleCamera = $0.camera }
+		.overlay(alignment: .bottom) {
 			VStack(spacing: 8) {
 				if let walk = activeWalks.first {
 					VStack(spacing: 4) {
@@ -120,17 +125,33 @@ struct ContentView: View {
 						let bounds = lines.dropFirst().reduce(firstLine.boundingMapRect) {
 							$0.union($1.boundingMapRect)
 						}
-						position = .rect(bounds.insetBy(dx: -500, dy: -500))
+						cancelCentering()
+						camera.showRoute(bounds)
 					}
 				}
 				
 			}.padding(.bottom, 20)
 		}.overlay(alignment: .trailing) {
-			MapUserLocationButton(scope: mapScope)
-				.frame(width: 44, height: 44)
+			VStack(spacing: 12) {
+				CameraModeSwitch(mode: Binding(get: { camera.mode }, set: camera.select))
+				Button {
+					if canUseLocation() { centerOnce() }
+				} label: {
+					Image(systemName: "location")
+						.font(.system(size: 18, weight: .semibold))
+						.foregroundStyle(.blue)
+						.frame(width: 44, height: 44)
+						.contentShape(.circle)
+				}
+				.buttonStyle(.plain)
 				.glassEffect(.regular.interactive(), in: .circle)
-				.padding(.trailing, 16)
-		}.mapScope(mapScope)
+				.accessibilityLabel("Вернуться к моему положению")
+			}
+			.padding(.trailing, 16)
+		}
+			.onChange(of: reduceMotion, initial: true) { _, value in camera.reduceMotion = value }
+			.onAppear { if initialCenterPending { centerOnce() } }
+			.onDisappear { cancelCentering() }
 			.alert("Геопозиция недоступна", isPresented: $showLocationAlert) {
 				if locationService.authorizationStatus == .denied {
 					Button("Открыть настройки") {
@@ -160,6 +181,18 @@ struct ContentView: View {
 		}
 	}
 
+	private func centerOnce() {
+		initialCenterPending = false
+		locationService.requestCenter { [weak camera] location in
+			camera?.center(on: location)
+		}
+	}
+
+	private func cancelCentering() {
+		initialCenterPending = false
+		locationService.cancelCenter()
+	}
+
 	private func toggleWalk() {
 		saveError = nil
 		
@@ -167,7 +200,7 @@ struct ContentView: View {
 			guard walk.finishRequestedAt == nil else { return }
 			walk.finishRequestedAt = max(Date.now, walk.startedAt)
 		} else {
-			guard canStartWalk() else { return }
+			guard canUseLocation() else { return }
 			context.insert(Walk())
 		}
 		
@@ -179,7 +212,7 @@ struct ContentView: View {
 		}
 	}
 	
-	private func canStartWalk() -> Bool {
+	private func canUseLocation() -> Bool {
 		switch locationService.authorizationStatus {
 		case .authorizedAlways, .authorizedWhenInUse:
 			return true
