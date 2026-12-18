@@ -1,7 +1,7 @@
 {
   "images" : [
     {
-      "filename" : "GeoStampIcon.jpeg",
+      "filename" : "lightApp.png",
       "idiom" : "universal",
       "platform" : "ios",
       "size" : "1024x1024"
@@ -13,7 +13,7 @@
           "value" : "dark"
         }
       ],
-      "filename" : "GeoStampIcon 1.jpeg",
+      "filename" : "darkApp.png",
       "idiom" : "universal",
       "platform" : "ios",
       "size" : "1024x1024"
@@ -25,7 +25,7 @@
           "value" : "tinted"
         }
       ],
-      "filename" : "GeoStampIcon 2.jpeg",
+      "filename" : "lightApp 1.png",
       "idiom" : "universal",
       "platform" : "ios",
       "size" : "1024x1024"
